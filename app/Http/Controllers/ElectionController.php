@@ -72,7 +72,7 @@ class ElectionController extends Controller
         SELECT profiles.profile_code, full_name, sex, IFNULL(mobile, '') AS mobile, ifnull(candidate_status,'') as candidate_status,candidates.group_code
         FROM profiles
         LEFT JOIN candidates ON profiles.profile_code = candidates.profile_code AND candidates.elections_code = '$electioncode'
-    group by candidates.profile_code");
+    group by profiles.profile_code");
         $candidatesGroups = CandidatesGroup::where('election_code', $electioncode)->pluck('group_name', 'group_code');
         $data = array();
         foreach ($profiles as $index => $profile) {

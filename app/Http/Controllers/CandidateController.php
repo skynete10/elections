@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\candidates;
-use App\Models\VoteMaster;
+use App\Models\Votemaster;
 use App\Models\VoteDetail;
 use Illuminate\Http\Request;
 use App\Models\Profiles;
@@ -87,7 +87,7 @@ class CandidateController extends Controller
             ->where('round_number','>', $round_number)
             ->where('profile_code', $profile_code)
             ->delete();
-            $voteCode = VoteMaster::where('election_code', $election_code)
+            $voteCode = Votemaster::where('election_code', $election_code)
             ->where('round_number',$round_number)
             ->pluck('vote_code')->toarray();
             VoteDetail::whereIn('vote_code', $voteCode)
@@ -204,6 +204,20 @@ class CandidateController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
+        }
+    }
+
+    public function deleteCandidateList($group_code)
+    {
+        try {
+            DB::beginTransaction();
+            candidates::where('group_code', $group_code)->delete();
+            CandidatesGroup::where('group_code', $group_code)->delete();
+            DB::commit();
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => $e->getMessage()], 500);
         }
     }
 }

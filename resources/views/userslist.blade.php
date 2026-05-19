@@ -4,10 +4,36 @@
 
 <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
 
+<link rel="stylesheet" href="{{ URL('css/cairo.css') }}">
 <style>
+  /* ── Page background — matches login ── */
+  body {
+    background: linear-gradient(145deg, #e8f0fb 0%, #f3f7ff 55%, #e4edf8 100%) !important;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(30,58,112,0.05) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(100px); pointer-events: none;
+    opacity: 0.16; animation: orbFloat 12s ease-in-out infinite; z-index: 0;
+  }
+  .orb-1 { width:460px;height:460px;background:#bfdbfe;top:-130px;left:-90px;animation-delay:0s; }
+  .orb-2 { width:380px;height:380px;background:#fde68a;bottom:-90px;right:-70px;animation-delay:-6s; }
+  @keyframes orbFloat {
+    0%,100% { transform:scale(1); }
+    50%      { transform:scale(1.14) translate(18px,-18px); }
+  }
+
   /* ── Page ── */
   .ul-page {
-    background: linear-gradient(160deg, #f0f4ff 0%, #f8faff 100%);
+    position: relative; z-index: 1;
     min-height: calc(100vh - 72px);
     padding: 2.5rem 1rem;
   }
@@ -15,22 +41,39 @@
   /* ── Card ── */
   .ul-card {
     background: #fff;
-    border-radius: 1rem;
-    border: 1px solid #dce8ff;
-    box-shadow: 0 4px 24px rgba(13,110,253,0.07), 0 1px 4px rgba(0,0,0,0.04);
+    border-radius: 1.25rem;
     overflow: hidden;
+    box-shadow:
+      0 4px 6px rgba(30,58,112,0.05),
+      0 20px 50px rgba(30,58,112,0.11),
+      0 0 0 1px rgba(212,168,32,0.2);
+  }
+  .ul-card::before {
+    content: '';
+    display: block;
+    height: 4px;
+    background: linear-gradient(90deg, #c8920a, #f0c94d, #c8920a);
   }
 
   /* ── Card header ── */
   .ul-card-header {
-    background: linear-gradient(135deg, #f0f6ff, #ddeaff);
-    border-bottom: 1px solid #c9dcff;
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+    border-bottom: none;
     padding: 1.1rem 1.75rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
+    position: relative;
+  }
+  .ul-card-header::after {
+    content: '✦';
+    position: absolute;
+    left: 1.5rem; top: 50%;
+    transform: translateY(-50%);
+    color: rgba(212,168,32,0.3);
+    font-size: 1rem;
   }
 
   .ul-card-header-left {
@@ -42,17 +85,18 @@
   .ul-header-icon {
     width: 40px; height: 40px;
     border-radius: 0.6rem;
-    background: #0d6efd;
+    background: rgba(212,168,32,0.15);
+    border: 1px solid rgba(212,168,32,0.3);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  .ul-header-icon i { color: #fff; font-size: 1rem; }
+  .ul-header-icon i { color: #f0c94d; font-size: 1rem; }
 
   .ul-card-header h5 {
     margin: 0;
     font-weight: 700;
-    font-size: 1.1rem;
-    color: #1a3a6b;
+    font-size: 1.05rem;
+    color: #fff;
   }
 
   /* ── Search input ── */
@@ -60,17 +104,16 @@
     height: 40px;
     padding: 0 1rem 0 2.5rem;
     border-radius: 2rem;
-    border: 1.5px solid #dce8ff;
-    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%239bbfff' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E") no-repeat 0.75rem center;
+    border: 1.5px solid #dde3ef;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23c8920a' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E") no-repeat 0.75rem center;
     font-size: 0.88rem;
-    color: #1a3a6b;
+    color: #0f1f40;
     min-width: 220px;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-
   .ul-search:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    border-color: #d4a820;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
     outline: none;
   }
 
@@ -79,28 +122,46 @@
     height: 38px; padding: 0 1rem;
     border-radius: 2rem;
     font-size: 0.82rem; font-weight: 600;
-    background: #e8f4ff; border: 1.5px solid #9bbfff; color: #0a7abf;
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.88);
     cursor: pointer; transition: background 0.18s, border-color 0.18s;
     display: inline-flex; align-items: center; gap: 0.4rem;
     white-space: nowrap;
   }
-  .btn-ul-info:hover { background: #d0eaff; border-color: #5aabf0; color: #0a5f99; }
+  .btn-ul-info:hover {
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.4);
+    color: #fff;
+  }
 
   .btn-ul-primary {
     height: 38px; padding: 0 1rem;
     border-radius: 2rem;
-    font-size: 0.82rem; font-weight: 600;
-    background: #0d6efd; border: none; color: #fff;
-    cursor: pointer; transition: background 0.18s, box-shadow 0.18s;
+    font-size: 0.82rem; font-weight: 700;
+    background: linear-gradient(135deg, #c8920a, #f0c94d, #c8920a);
+    background-size: 200% 200%;
+    animation: goldShift 5s ease infinite;
+    border: none; color: #1a2e0f;
+    cursor: pointer;
     display: inline-flex; align-items: center; gap: 0.4rem;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(13,110,253,0.2);
+    box-shadow: 0 3px 12px rgba(212,168,32,0.35);
+    transition: transform 0.15s, box-shadow 0.18s;
   }
-  .btn-ul-primary:hover { background: #0b5ed7; }
+  .btn-ul-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 16px rgba(212,168,32,0.5);
+    color: #1a2e0f;
+  }
+  @keyframes goldShift {
+    0%,100% { background-position:0% 50%; }
+    50%      { background-position:100% 50%; }
+  }
 
   .ul-hint {
     font-size: 0.72rem;
-    color: #9bbfff;
+    color: rgba(255,255,255,0.45);
     font-weight: 600;
     text-align: center;
     display: block;
@@ -115,67 +176,57 @@
     margin-bottom: 0.3rem;
   }
   .ul-progress-wrap progress {
-    height: 6px;
-    border-radius: 3px;
-    width: 120px;
-    accent-color: #0d6efd;
+    height: 6px; border-radius: 3px; width: 120px;
+    accent-color: #d4a820;
   }
-  .ul-progress-wrap span { font-size: 0.75rem; color: #5a7aaa; font-weight: 600; }
+  .ul-progress-wrap span { font-size: 0.75rem; color: rgba(255,255,255,0.7); font-weight: 600; }
 
-  /* ── Table ── */
-  .ul-table-wrap { padding: 1.25rem 1.5rem 1.5rem; }
+  /* ── Table wrap ── */
+  .ul-table-wrap {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 3px solid #d4a820;
+  }
 
   #dtprofiles {
     border-collapse: separate !important;
     border-spacing: 0;
     width: 100% !important;
   }
-
   #dtprofiles thead tr {
-    background: linear-gradient(135deg, #f0f6ff, #e8f2ff);
+    background: linear-gradient(135deg, #f8f4e8, #fef9e7);
   }
-
   #dtprofiles thead th {
     font-weight: 700;
     font-size: 0.82rem;
-    color: #1a3a6b;
+    color: #1e3a70;
     border: none !important;
-    border-bottom: 2px solid #dce8ff !important;
-    padding: 0.75rem 0.75rem;
+    border-bottom: 2px solid rgba(212,168,32,0.3) !important;
+    padding: 0.75rem;
     white-space: nowrap;
     letter-spacing: 0.3px;
   }
-
-  #dtprofiles tbody tr {
-    transition: background 0.15s;
-  }
-
-  #dtprofiles tbody tr:hover {
-    background: #f5f9ff !important;
-  }
-
+  #dtprofiles tbody tr { transition: background 0.15s; }
+  #dtprofiles tbody tr:hover { background: #fef9e7 !important; }
   #dtprofiles tbody td {
     font-size: 0.88rem;
-    color: #2c4a7c;
-    border-color: #eef3ff !important;
+    color: #1e3a70;
+    border-color: #f0ecd8 !important;
     padding: 0.6rem 0.75rem;
     vertical-align: middle;
   }
 
-  /* Action buttons in table */
+  /* Action buttons */
   .btn-tbl-edit {
-    width: 30px; height: 30px;
-    border-radius: 0.45rem;
+    width: 30px; height: 30px; border-radius: 0.45rem;
     background: #eef4ff; border: 1.5px solid #c2d9ff;
-    color: #0d6efd; font-size: 0.78rem;
+    color: #1e3a70; font-size: 0.78rem;
     display: inline-flex; align-items: center; justify-content: center;
     cursor: pointer; transition: background 0.15s, border-color 0.15s;
   }
-  .btn-tbl-edit:hover { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+  .btn-tbl-edit:hover { background: #1e3a70; border-color: #1e3a70; color: #fff; }
 
   .btn-tbl-delete {
-    width: 30px; height: 30px;
-    border-radius: 0.45rem;
+    width: 30px; height: 30px; border-radius: 0.45rem;
     background: #fff0f0; border: 1.5px solid #ffc9c9;
     color: #dc3545; font-size: 0.78rem;
     display: inline-flex; align-items: center; justify-content: center;
@@ -184,8 +235,7 @@
   .btn-tbl-delete:hover { background: #dc3545; border-color: #dc3545; color: #fff; }
 
   .btn-tbl-reset {
-    width: 30px; height: 30px;
-    border-radius: 0.45rem;
+    width: 30px; height: 30px; border-radius: 0.45rem;
     background: #f0fff4; border: 1.5px solid #b2f0c8;
     color: #198754; font-size: 0.78rem;
     display: inline-flex; align-items: center; justify-content: center;
@@ -193,110 +243,96 @@
   }
   .btn-tbl-reset:hover { background: #198754; border-color: #198754; color: #fff; }
 
-  /* DataTables pagination override */
+  /* DataTables pagination */
   .dataTables_wrapper .dataTables_paginate .paginate_button.current,
   .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-    background: #0d6efd !important;
-    color: #fff !important;
-    border-color: #0d6efd !important;
-    border-radius: 0.45rem;
+    background: #1e3a70 !important; color: #fff !important;
+    border-color: #1e3a70 !important; border-radius: 0.45rem;
   }
-
   .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-    background: #eef4ff !important;
-    color: #0d6efd !important;
-    border-color: #dce8ff !important;
-    border-radius: 0.45rem;
+    background: #fef9e7 !important; color: #c8920a !important;
+    border-color: rgba(212,168,32,0.3) !important; border-radius: 0.45rem;
   }
-
   .dataTables_wrapper .dataTables_info {
-    font-size: 0.82rem;
-    color: #5a7aaa;
-    padding-top: 0.5rem;
+    font-size: 0.82rem; color: #64748b; padding-top: 0.5rem;
   }
-
   .dataTables_filter { display: none; }
 
-  /* ── Success alert ── */
+  /* Image link */
+  .fa-file-image { color: #c8920a !important; }
+
+  /* Alert */
   #successMessage {
-    border-radius: 0.6rem;
-    font-size: 0.92rem;
-    margin: 0 1rem 0;
-    text-align: right;
-    display: none;
+    border-radius: 0.65rem; font-size: 0.92rem;
+    margin: 0 1rem; text-align: right; display: none;
   }
 
   /* ── Modals ── */
   .ul-modal .modal-content {
-    border-radius: 0.85rem;
-    border: 1px solid #dce8ff;
-    box-shadow: 0 8px 32px rgba(13,110,253,0.12);
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 8px 40px rgba(10,22,40,0.2);
     overflow: hidden;
   }
-
   .ul-modal .modal-header {
-    background: linear-gradient(135deg, #f0f6ff, #ddeaff);
-    border-bottom: 1px solid #c9dcff;
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+    border-bottom: none;
     padding: 1rem 1.25rem;
   }
-
   .ul-modal .modal-title {
-    font-weight: 700;
-    font-size: 1rem;
-    color: #1a3a6b;
+    font-weight: 700; font-size: 1rem; color: #fff;
   }
-
+  .ul-modal .modal-header .close,
+  .ul-modal .modal-header .btn-close {
+    color: rgba(255,255,255,0.7) !important;
+    text-shadow: none; opacity: 1;
+  }
   .ul-modal .modal-body {
-    font-size: 0.92rem;
-    color: #2c4a7c;
-    padding: 1.25rem;
+    font-size: 0.92rem; color: #1e3a70; padding: 1.25rem;
+    border-top: 3px solid #d4a820;
   }
-
   .ul-modal .modal-footer {
-    border-top: 1px solid #eef3ff;
-    padding: 0.85rem 1.25rem;
-    gap: 0.5rem;
+    border-top: 1px solid #e8edf6; padding: 0.85rem 1.25rem; gap: 0.5rem;
   }
 
   .btn-modal-secondary {
-    height: 38px; padding: 0 1.1rem;
-    border-radius: 0.55rem;
+    height: 38px; padding: 0 1.1rem; border-radius: 0.55rem;
     font-size: 0.88rem; font-weight: 600;
-    background: #f0f4ff; border: 1.5px solid #dce8ff; color: #3a5a90;
-    cursor: pointer; transition: background 0.18s;
+    background: #fff; border: 1.5px solid #dde3ef; color: #1e3a70;
+    cursor: pointer; transition: background 0.18s, border-color 0.18s;
   }
-  .btn-modal-secondary:hover { background: #e2eaff; }
+  .btn-modal-secondary:hover { background: #f8f4e8; border-color: rgba(212,168,32,0.4); }
 
   .btn-modal-primary {
-    height: 38px; padding: 0 1.1rem;
-    border-radius: 0.55rem;
-    font-size: 0.88rem; font-weight: 600;
-    background: #0d6efd; border: none; color: #fff;
-    cursor: pointer; transition: background 0.18s;
-    box-shadow: 0 2px 8px rgba(13,110,253,0.2);
+    height: 38px; padding: 0 1.1rem; border-radius: 0.55rem;
+    font-size: 0.88rem; font-weight: 700;
+    background: linear-gradient(135deg, #c8920a, #f0c94d, #c8920a);
+    background-size: 200% 200%; animation: goldShift 5s ease infinite;
+    border: none; color: #1a2e0f;
+    cursor: pointer; box-shadow: 0 2px 10px rgba(212,168,32,0.3);
+    transition: transform 0.15s, box-shadow 0.18s;
   }
-  .btn-modal-primary:hover { background: #0b5ed7; }
+  .btn-modal-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(212,168,32,0.45);
+    color: #1a2e0f;
+  }
 
   .btn-modal-danger {
-    height: 38px; padding: 0 1.1rem;
-    border-radius: 0.55rem;
+    height: 38px; padding: 0 1.1rem; border-radius: 0.55rem;
     font-size: 0.88rem; font-weight: 600;
     background: #dc3545; border: none; color: #fff;
     cursor: pointer; transition: background 0.18s;
   }
   .btn-modal-danger:hover { background: #bb2d3b; }
 
-  /* Events modal table */
+  /* Events table */
   #event_table thead th {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #1a3a6b;
-    background: #f0f6ff;
+    font-size: 0.82rem; font-weight: 700;
+    color: #1e3a70; background: #f8f4e8;
+    border-bottom: 2px solid rgba(212,168,32,0.3) !important;
   }
-  #event_table tbody td {
-    font-size: 0.85rem;
-    color: #2c4a7c;
-  }
+  #event_table tbody td { font-size: 0.85rem; color: #1e3a70; }
 
   @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   .rotate { animation: spin 1s linear infinite; }
@@ -305,6 +341,9 @@
     .hide-on-mobile-landscape { display: none !important; }
   }
 </style>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
 
 <div class="ul-page" dir="rtl">
   <div class="container-fluid" style="max-width: 1200px;">
@@ -337,6 +376,19 @@
             </button>
             <input type="file" id="folderInput" name="folderInput" webkitdirectory directory multiple style="display:none;" accept=".jpg,.png,.pdf">
             <span class="ul-hint">(profile_picture, profile_attachment)</span>
+          </div>
+
+          <!-- ID Card Import -->
+          <div class="text-center">
+            <div class="ul-progress-wrap" id="cardinfo_progress">
+              <progress id="cardinfo_loading-progress" value="0" max="100"></progress>
+              <span id="cardinfo_progress-text">0%</span>
+            </div>
+            <button class="btn-ul-info" id="importCardInfoBtn">
+              <i class="fas fa-id-card"></i> اضافة بطاقة شخصية
+            </button>
+            <input type="file" id="cardInfoInput" name="cardInfoInput" style="display:none;" accept=".xlsx,.xls">
+            <span class="ul-hint">&nbsp;</span>
           </div>
 
           <!-- Import Excel -->
@@ -479,6 +531,27 @@
   </div>
 </div>
 
+<!-- Unmatched Names Modal -->
+<div class="modal fade ul-modal" id="unmatchedNamesModal" tabindex="-1" role="dialog" aria-hidden="true" dir="rtl">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2" style="color:#f0c94d;"></i> أسماء غير متطابقة</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:0.75rem;font-weight:600;">بعض الاسماء لا تتطابق</p>
+        <ul id="unmatchedNamesList" style="margin:0;padding-right:1.25rem;line-height:2;font-size:0.9rem;color:#1e3a70;"></ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-secondary" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
@@ -558,16 +631,17 @@
     $('#searchInput').on('keyup', function() { table.search($(this).val()).draw(); });
     $("#ImportExcelBtn").click(function() { $("#fileInput").click(); });
     $("#uploadfolder").click(function() { $("#folderInput").click(); });
+    $("#importCardInfoBtn").click(function() { $("#cardInfoInput").click(); });
 
     $("#fileInput").change(function() { sendFilePathToAPI($(this)[0].files); });
     $("#folderInput").change(function() { sendFolderPathToAPI(); });
+    $("#cardInfoInput").change(function() { sendCardInfoToAPI($(this)[0].files[0]); });
 
     function sendFolderPathToAPI() {
       var formData = new FormData();
       var files = $('#folderInput')[0].files;
       for (var i = 0; i < files.length; i++) {
         formData.append('files[]', files[i]);
-        formData.append('parentfolder[]', getParentFolder(files[i].webkitRelativePath));
       }
       document.getElementById('folder_progress').style.display = 'flex';
       axios.post('/uploadusersfolder', formData, {
@@ -577,8 +651,63 @@
           document.getElementById('folder_loading-progress').value = v;
           document.getElementById('folder_progress-text').innerText = v + '%';
         }
-      }).then(() => window.location.reload())
-        .catch(() => { document.getElementById('folder_progress').style.display = 'none'; });
+      }).then(function(res) {
+        document.getElementById('folder_progress').style.display = 'none';
+        document.getElementById('folderInput').value = '';
+        var updated   = res.data.updated   || 0;
+        var unmatched = res.data.unmatched || [];
+        if (updated > 0) {
+          showalert('تم تحديث ' + updated + ' صورة بنجاح', 1, 4000);
+        }
+        if (unmatched.length > 0) {
+          var list = $('#unmatchedNamesList').empty();
+          unmatched.forEach(function(name) { list.append('<li>' + name + '</li>'); });
+          $('#unmatchedNamesModal').modal('show');
+        }
+        setTimeout(function() { window.location.reload(); }, unmatched.length > 0 ? 0 : 1500);
+      }).catch(function() {
+        document.getElementById('folder_progress').style.display = 'none';
+        showalert('حدث خطأ أثناء رفع الملفات', 2, 4000);
+      });
+    }
+
+    function sendCardInfoToAPI(file) {
+      if (!file) return;
+      let formData = new FormData();
+      formData.append('cardInfoFile', file);
+      document.getElementById('cardinfo_progress').style.display = 'flex';
+      var counter = 0;
+      axios.post('/importcardinfo', formData, {
+        headers: { 'Content-Type': undefined },
+        onUploadProgress: function(e) {
+          counter = Math.min(counter + 50, 100);
+          document.getElementById('cardinfo_loading-progress').value = counter;
+          document.getElementById('cardinfo_progress-text').innerText = counter + '%';
+        }
+      }).then(function(res) {
+        document.getElementById('cardinfo_progress').style.display = 'none';
+        document.getElementById('cardInfoInput').value = '';
+        var imported = res.data.imported || 0;
+        var notFound = res.data.not_found || [];
+        if (imported > 0) {
+          showalert('تم الاستيراد بنجاح: ' + imported + ' سجل', 1, 4000);
+        }
+        var unmatched = (notFound || []).concat(res.data.errors || []);
+        if (unmatched.length > 0) {
+          var list = $('#unmatchedNamesList').empty();
+          unmatched.forEach(function(name) { list.append('<li>' + name + '</li>'); });
+          $('#unmatchedNamesModal').modal('show');
+        }
+        if (imported === 0 && notFound.length === 0) {
+          showalert('لم يتم استيراد أي سجل', 2, 4000);
+        }
+      }).catch(function(error) {
+        document.getElementById('cardinfo_progress').style.display = 'none';
+        document.getElementById('cardInfoInput').value = '';
+        var errMsg = (error.response && error.response.data && error.response.data.message)
+          ? error.response.data.message : 'خطأ في الاستيراد';
+        showalert(errMsg, 2, 6000);
+      });
     }
 
     function sendFilePathToAPI(files) {

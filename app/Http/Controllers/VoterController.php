@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Profiles;
 use App\Models\Election;
 use App\Models\Votemaster;
-use App\Models\ElectionRound;
 use App\Models\VoteDetail;
+use App\Models\ElectionRound;
 use App\Models\candidates;
 use App\Models\CandidatesGroup;
 use App\Models\Leader;
@@ -300,9 +300,9 @@ class VoterController extends Controller
         DB::statement("
         create or replace view v1 as
         SELECT profiles.profile_code, full_name,sex, IFNULL(mobile, '') AS mobile,
-        ifnull(voter_group_code,'') as voter_group_code 
+        ifnull(voter_group_code,'') as voter_group_code
                     FROM profiles
-                    LEFT JOIN voters ON profiles.profile_code = voters.profile_code AND voters.election_code = '$electioncode'
+                    INNER JOIN voters ON profiles.profile_code = voters.profile_code AND voters.election_code = '$electioncode'
                      group by profiles.profile_code;
         ");
         DB::statement("
@@ -323,7 +323,7 @@ class VoterController extends Controller
         $logged_user_code = session("guest_usercode", "");
         $user = users::where('user_code', $logged_user_code)->first();
         $profiles = DB::select("
-    SELECT full_name,profiles.profile_code,isconnected 
+    SELECT full_name, profiles.profile_code, isconnected, IFNULL(mobile, '') AS mobile
     FROM profiles, leader_voter_rel 
     WHERE profiles.profile_code = leader_voter_rel.voter_profile_code 
     AND leader_voter_rel.leader_profile_code = '$user->profile_code'
@@ -334,16 +334,23 @@ class VoterController extends Controller
             $voter_user = users::where('election_code', $eleccode)
                 ->where('profile_code', $profile->profile_code)
                 ->get()->first();
-            $events_login = EventTable::where('user_code', $voter_user->user_code)
-                ->whereDate('created_at', $datevar)
-                ->where('event_description', 'login')
-                ->get()->last();
-            $events_vote = EventTable::where('user_code', $voter_user->user_code)
-                ->whereDate('created_at', $datevar)
-                ->where('event_description', 'vote')
-                ->get()->last();
+            $voter_user_code = isset($voter_user->user_code) ? $voter_user->user_code : '';
+            $events_login = null;
+            $events_vote = null;
+            if ($voter_user_code != '') {
+                $events_login = EventTable::where('user_code', $voter_user_code)
+                    ->whereDate('created_at', $datevar)
+                    ->where('event_description', 'login')
+                    ->get()->last();
+                $events_vote = EventTable::where('user_code', $voter_user_code)
+                    ->whereDate('created_at', $datevar)
+                    ->where('event_description', 'vote')
+                    ->get()->last();
+            }
             $data[$index]['profile_code'] = $profile->profile_code;
             $data[$index]['voter_name'] = $profile->full_name;
+            $data[$index]['mobile'] = $profile->mobile;
+            $data[$index]['usercode'] = $voter_user_code;
             $data[$index]['isconnected'] = $profile->isconnected;
             if (isset($events_login)) {
                 if ($events_login->connected == "1") {
@@ -569,7 +576,7 @@ class VoterController extends Controller
                 )->pluck("win_number", "group_code");
 
 
-                $voters_who_vote_number = VoteMaster::where(
+                $voters_who_vote_number = Votemaster::where(
                     "election_code",
                     $electioncode
                 )
@@ -578,7 +585,7 @@ class VoterController extends Controller
                         $active_round->round_number
                     )
                     ->count();
-                $Vote_codes = VoteMaster::where("election_code", $electioncode)
+                $Vote_codes = Votemaster::where("election_code", $electioncode)
                     ->where(
                         "round_number",
                         $active_round->round_number
@@ -762,13 +769,13 @@ class VoterController extends Controller
     function getelectionresults($electioncode, $roundnumber)
     {
         DB::statement("SET sql_mode=''");
-        $votersTotal = VoteMaster::selectRaw("round_number,count(distinct(user_code)) as totalvoters")
+        $votersTotal = Votemaster::selectRaw("round_number,count(distinct(user_code)) as totalvoters")
             ->where('election_code', $electioncode)
             ->groupby('round_number')
             ->pluck("totalvoters", "round_number");
         $candidategroup = CandidatesGroup::where('election_code', $electioncode)->pluck('group_name', 'group_code')->toArray();
         $candidategroup_winnumber = CandidatesGroup::where('election_code', $electioncode)->pluck('win_number', 'group_code')->toArray();
-        $Vote_codes = VoteMaster::where("election_code", $electioncode)
+        $Vote_codes = Votemaster::where("election_code", $electioncode)
             ->where("round_number", '<=', $roundnumber)
             ->pluck("vote_code")
             ->toArray();

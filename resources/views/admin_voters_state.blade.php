@@ -1,181 +1,132 @@
 <style>
-     /* Define your animation here */
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .refresh-animation { animation: spin 1s linear infinite; }
+  .status-icon-yes { color: #28a745; font-size: .95rem; }
+  .status-icon-no  { color: #dc3545; font-size: .95rem; }
 
-  /* Define animation class */
-  .refresh-animation {
-    animation: spin 1s linear infinite;
+  .btn-refresh-row {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #eef4ff; border: 1.5px solid #dce8ff;
+    color: #2c4a7c; cursor: pointer; font-size: .78rem;
+    transition: background .18s, color .18s;
   }
+  .btn-refresh-row:hover { background: #0d6efd; color: #fff; border-color: #0d6efd; }
 
-         .green-check {
-      color: green;
-    }
-         .red-x {
-      color: red;
-    }
+  #dataTable_leader_1 thead th {
+    background: #f0f5ff; color: #1a3a6b; font-weight: 700;
+    font-size: .88rem; padding: .8rem 1rem;
+    border-bottom: 2px solid #dce8ff; text-align: center;
+  }
+  #dataTable_leader_1 tbody td {
+    font-size: .85rem; padding: .7rem 1rem;
+    vertical-align: middle; text-align: center;
+    border-bottom: 1px solid #f0f3f9; color: #2c3e50;
+  }
+  #dataTable_leader_1 tbody tr:last-child td { border-bottom: none; }
+  #dataTable_leader_1 tbody tr:hover { background: #f5f8ff; }
 </style>
-<div class="datatable" data-mdb-datatable-init data-mdb-striped="true" data-mdb-bordered="true" data-mdb-full-pagination="true" data-mdb-selectable="true" data-mdb-sm="true">
-    <table id="dataTable_leader_1" class="table table-striped table-bordered table-sm" style="width:100%">
-        <thead class="text-center">
-            <tr>
-                <th class="text-center">الناخب</th>
-                <th class="text-center">تسجيل الدخول</th>
-                <th class="text-center">التصويت</th>
-                <th class="text-center"></th>
-                <th class="text-center"></th>
-                <th class="text-center"></th>
-                <th class="text-center">prf_code</th>
-            </tr>
-        </thead>
-        <tbody class="text-center">
-        </tbody>
+
+<div class="dash-card" dir="rtl">
+  <div class="dash-card-header">
+    <i class="fas fa-id-badge fa-sm"></i> حالة الناخبين
+  </div>
+  <div class="table-responsive">
+    <table id="dataTable_leader_1" class="table table-hover mb-0" style="width:100%">
+      <thead>
+        <tr>
+          <th>الناخب</th>
+          <th>تسجيل الدخول</th>
+          <th>التصويت</th>
+          <th></th>
+          <th>الحالة</th>
+          <th></th>
+          <th>prf_code</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
     </table>
+  </div>
 </div>
 
 <script>
-      var datatableleader_1_dataset = [];
-    $(document).ready(function() {
-        // Get the current date
-        var currentDate = new Date();
-        var formattedDateTime = currentDate.toISOString().slice(0, 10);
-      
-        var tableleader_1 = $('#dataTable_leader_1').DataTable({
-            data: datatableleader_1_dataset,
-            searching: true, // Disable search box
-            lengthChange: false, // Disable length change feature
-            "info": false,
-            "dom": 'rtp',
-            language: {
-                "paginate": {
-                    "next": "الصفحة القادمة",
-                    "previous": "الصفحة السابقة"
-                },
-                "emptyTable": "لا توجد معلومات",
+  var datatableleader_1_dataset = [];
 
-            },
-            rowReorder: true,
-            columnDefs: [{
-                    className: 'dt-center',
-                    targets: '_all'
-                }, {
-                    orderable: true,
-                    className: 'reorder',
-                    targets: [0, 1, 2]
-                }, {
-                    "targets": [3, 6],
-                    "visible": false
+  $(document).ready(function() {
+    var formattedDateTime = new Date().toISOString().slice(0, 10);
 
-                }, {
-                    "targets": [5],
-                    "visible": true
-
-                },
-                {
-                    orderable: false,
-                    targets: '_all'
-                }, {
-                    targets: 4,
-                    render: function(data, type, row, meta) {
-
-                        if (row[3] == '1') {
-                            return '<i class="fas fa-check green-check"></i>';
-                        } else {
-                            return '<i class="fas fa-times red-x"></i>';
-                        }
-                        return data;
-                    }
-                }, {
-                    targets: 5,
-                    render: function(data, type, row, meta) {
-
-                        if (type === 'display') {
-                            return '<i class="fa fa-refresh" aria-hidden="true" id="refreshIcon" ></i>';
-                        }
-                        return data;
-                    }
-                }
-            ]
-        });
-        
-        fetchdataleader(formattedDateTime);
-       
-        $('#dataTable_leader_1').on('click', 'tbody td:last-child', function() {
-        // Get the row index
-        startAnimation(this);
-        var rowIndexleader = $('#dataTable_leader_1').DataTable().row($(this).closest('tr')).index();
-       
-        // Get the data for the clicked row
-        var rowDataleader = $('#dataTable_leader_1').DataTable().row(rowIndexleader).data();
-        
-        // Log or do something with the row data
-        // Example: Open a modal with row details
-        var prf_codeleader = rowDataleader[6];
-      alert(prf_codeleader);
-        resetusercode(prf_codeleader,rowIndexleader);
-      });
-
+    var tableleader_1 = $('#dataTable_leader_1').DataTable({
+      data: datatableleader_1_dataset,
+      searching: true,
+      lengthChange: false,
+      info: false,
+      dom: 'rtp',
+      language: {
+        paginate: { next: 'التالي', previous: 'السابق' },
+        emptyTable: 'لا توجد معلومات'
+      },
+      rowReorder: true,
+      columnDefs: [
+        { className: 'dt-center', targets: '_all' },
+        { orderable: true, className: 'reorder', targets: [0,1,2] },
+        { targets: [3,6], visible: false },
+        { targets: [5], visible: true },
+        { orderable: false, targets: '_all' },
+        {
+          targets: 4,
+          render: function(data, type, row) {
+            return row[3] == '1'
+              ? '<i class="fas fa-check-circle status-icon-yes"></i>'
+              : '<i class="fas fa-times-circle status-icon-no"></i>';
+          }
+        },
+        {
+          targets: 5,
+          render: function(data, type) {
+            if (type === 'display') return '<button class="btn-refresh-row" title="إعادة تعيين الرمز"><i class="fas fa-sync-alt fa-xs"></i></button>';
+            return data;
+          }
+        }
+      ]
     });
 
-    function startAnimation(icon) {
-    // Add animation class to the clicked icon
-    $(icon).addClass('refresh-animation');
+    fetchdataleader(formattedDateTime);
 
-    // Remove animation class after a delay
-    setTimeout(function() {
-      $(icon).removeClass('refresh-animation');
-    }, 1000); // Adjust the delay as needed
+    $('#dataTable_leader_1').on('click', 'tbody td:last-child', function() {
+      var btn = $(this).find('.btn-refresh-row');
+      btn.addClass('refresh-animation');
+      setTimeout(function() { btn.removeClass('refresh-animation'); }, 1000);
+
+      var rowIndexleader = $('#dataTable_leader_1').DataTable().row($(this).closest('tr')).index();
+      var rowDataleader  = $('#dataTable_leader_1').DataTable().row(rowIndexleader).data();
+      resetusercodeLeader(rowDataleader[6], rowIndexleader);
+    });
+  });
+
+  function resetusercodeLeader(prfcode, rowIndex) {
+    axios.put('/resetusercode/' + prfcode)
+      .then(response => {
+        createAlert('', 'تم تفعيل الرمز', '', 'success', true, true, 'pageMessages');
+      })
+      .catch(error => alert(error));
   }
-  function stopAnimation(icon) {
-  // Remove animation class
-  $(icon).removeClass('refresh-animation');
-}
 
-function resetusercode(prfcode,rowIndex) {
-      var refreshIcon = document.getElementById('refreshIcon');
-      $('#refreshIcon').addClass("rotate");
-      
-      axios.put('/resetusercode/' + prfcode)
-        .then(response => {
-          $('#refreshIcon').removeClass("rotate");
-          createAlert('', 'تم تفعيل الرمز', '', 'success', true, true, 'pageMessages');
-          stopAnimation();
-          // Find the row where column 8 (index 7) has the value 'prfcode'
-         
-        })
-        .catch(error => {
-          alert(error); // Output any errors
-          // Handle error if needed
+  function fetchdataleader(senderobj) {
+    datatableleader_1_dataset.length = 0;
+    var electioncode = '{{ $electioncode }}';
+    $('#dataTable_leader_1').DataTable().clear().rows.add(datatableleader_1_dataset).draw();
+
+    fetch('/getvotersforleaderinfo/' + senderobj + '/' + electioncode)
+      .then(r => r.json())
+      .then(data => {
+        data.forEach(function(voter) {
+          datatableleader_1_dataset.push([
+            voter.voter_name, voter.loggedin, voter.votestatus,
+            voter.isconnected, '', '', voter.profile_code
+          ]);
         });
-    }
-
-    function fetchdataleader(senderobj) {
-        datatableleader_1_dataset.length = 0;
-        datevar = senderobj;
-        
-        electioncode = '{{$electioncode}}';
         $('#dataTable_leader_1').DataTable().clear().rows.add(datatableleader_1_dataset).draw();
-
-        fetch('/getvotersforleaderinfo/' + datevar + '/' + electioncode)
-            .then(response => response.json()) // Parse the JSON response
-            .then(data => {
-                var voters_arr = data;
-
-                voters_arr.forEach(function(voter, index) {
-
-                    var new_row = [voter['voter_name'], voter['loggedin'],
-                        voter['votestatus'], voter['isconnected'], '', '', voter['profile_code']
-                    ];
-
-                    datatableleader_1_dataset.push(new_row);
-                });
-
-                $('#dataTable_leader_1').DataTable().clear().rows.add(datatableleader_1_dataset).draw();
-            })
-            .catch(error => {
-                console.error('Error fetching data:', error);
-            });
-    }
+      })
+      .catch(error => console.error('Error fetching data:', error));
+  }
 </script>

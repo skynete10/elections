@@ -590,8 +590,114 @@ class UsersController extends Controller
             }
         }
 
-        return response()->json(['success' => $request->file('excelFile'), 'message' => 'File not provided.'], 400);
+        return response()->json(['success' => true]);
     }
+    public function importCardInfo(Request $request)
+    {
+        if (!$request->hasFile('cardInfoFile')) {
+            return response()->json(['message' => 'No file provided.'], 400);
+        }
+        try {
+            $file = $request->file('cardInfoFile');
+            $path = $file->storeAs('excel', $file->getClientOriginalName());
+            $data = Excel::toArray([], $path)[0];
+
+            $firstRow = array_map(fn($h) => is_string($h) ? trim($h) : $h, $data[0]);
+            array_shift($data);
+
+            $columns = [
+                'full_name'    => 'الاسم',
+                'joiningdate'  => 'تاريخ الانتساب',
+                'category'     => 'الفئة',
+                'birthdate'    => 'المواليد',
+                'nationality'  => 'الجنسية',
+                'residence'    => 'محل السكن الحالي',
+                'social'       => 'الوضع الاجتماعي',
+                'children'     => 'عدد الأولاد',
+                'education'    => 'التعليم',
+                'current_work' => 'العمل الحالي',
+                'work'         => 'WORK',
+                'identifiers'  => 'أذكر اسم شخص أو أكثر من الجمعية يعرفون عنك',
+                'word'         => 'كلمة عن الجمعية',
+                'children_age' => 'أعمار الأولاد بالترتيب',
+            ];
+            $idx = [];
+            foreach ($columns as $key => $header) {
+                $idx[$key] = array_search($header, $firstRow);
+            }
+
+            $imported  = 0;
+            $not_found = [];
+            $errors    = [];
+
+            foreach ($data as $row) {
+                $name = $idx['full_name'] !== false ? trim($row[$idx['full_name']] ?? '') : '';
+                if ($name === '') continue;
+
+                $profile_code = Profiles::where('full_name', $name)->value('profile_code');
+                if (!$profile_code) {
+                    $not_found[] = $name;
+                    continue;
+                }
+
+                try {
+                    $join_date  = $this->parseExcelDate($idx['joiningdate']  !== false ? ($row[$idx['joiningdate']]  ?? null) : null);
+                    $birth_date = $this->parseExcelDate($idx['birthdate']     !== false ? ($row[$idx['birthdate']]    ?? null) : null);
+
+                    ProfilesInfo::updateOrCreate(
+                        ['profile_code' => $profile_code],
+                        [
+                            'residence'              => $idx['residence']    !== false ? ($row[$idx['residence']]    ?? null) : null,
+                            'joiningdate'            => $join_date,
+                            'category'               => $idx['category']     !== false ? ($row[$idx['category']]     ?? null) : null,
+                            'nationality'            => $idx['nationality']   !== false ? ($row[$idx['nationality']]  ?? null) : null,
+                            'social_situation'       => $idx['social']        !== false ? ($row[$idx['social']]       ?? null) : null,
+                            'children'               => $idx['children']      !== false ? ($row[$idx['children']]     ?? null) : null,
+                            'children_age'           => $idx['children_age']  !== false ? ($row[$idx['children_age']] ?? null) : null,
+                            'education'              => $idx['education']     !== false ? ($row[$idx['education']]    ?? null) : null,
+                            'current_work'           => $idx['current_work']  !== false ? ($row[$idx['current_work']] ?? null) : null,
+                            'word_about_association' => $idx['word']          !== false ? ($row[$idx['word']]         ?? null) : null,
+                            'work_at_association'    => $idx['work']          !== false ? ($row[$idx['work']]         ?? null) : null,
+                            'identifiers'            => $idx['identifiers']   !== false ? ($row[$idx['identifiers']]  ?? null) : null,
+                        ]
+                    );
+
+                    if ($birth_date) {
+                        Profiles::where('profile_code', $profile_code)
+                            ->update(['age' => $birth_date, 'address' => $idx['residence'] !== false ? ($row[$idx['residence']] ?? null) : null]);
+                    }
+
+                    $imported++;
+                } catch (\Exception $rowEx) {
+                    $errors[] = $name . ': ' . $rowEx->getMessage();
+                }
+            }
+
+            return response()->json([
+                'imported'  => $imported,
+                'not_found' => $not_found,
+                'errors'    => $errors,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    private function parseExcelDate($value): ?string
+    {
+        if ($value === null || $value === '') return null;
+        // Excel serial number (e.g. 38353)
+        if (is_numeric($value) && $value > 1000) {
+            return date('Y-m-d', ($value - 25569) * 86400);
+        }
+        // String date: try common formats
+        try {
+            return Carbon::parse($value)->format('Y-m-d');
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
     public function saveuserinfo(Request $request)
     {
         try {
@@ -747,31 +853,44 @@ class UsersController extends Controller
 
     public function uploadusersfolder(Request $request)
     {
-        $defaultpicture_folder = env('APP_DEFAULTPICTURE_PATH');
-        $defaultattachement_folder = env('APP_DEFAULTATTACHEMENT_PATH');
+        $defaultpicture_folder = env('APP_DEFAULTPICTURE_PATH', 'profile_picture');
+        $defaultattachement_folder = env('APP_DEFAULTATTACHEMENT_PATH', 'profile_attachment');
 
         if (!File::exists(public_path($defaultpicture_folder))) {
-            // If the folder doesn't exist, create it
             File::makeDirectory(public_path($defaultpicture_folder), 0755, true, true);
         }
         if (!File::exists(public_path($defaultattachement_folder))) {
-            // If the folder doesn't exist, create it
             File::makeDirectory(public_path($defaultattachement_folder), 0755, true, true);
         }
-        if ($request->hasFile('files')) {
-            $files = $request->file('files');
-            $parentfolders = $request->input('parentfolder');
 
-            foreach ($files as $index => $file) {
-                // Process each file as needed
-                $fileName = $file->getClientOriginalName();
-                $file->move(public_path($parentfolders[$index]), $fileName);
-            }
-
-            return response()->json(['message' => 'Files uploaded successfully']);
+        if (!$request->hasFile('files')) {
+            return response()->json(['message' => 'No files to upload'], 400);
         }
 
-        return response()->json(['message' => 'No files to upload'], 400);
+        $files     = $request->file('files');
+        $updated   = 0;
+        $unmatched = [];
+
+        foreach ($files as $file) {
+            $fileName = $file->getClientOriginalName();
+            $file->move(public_path($defaultpicture_folder), $fileName);
+
+            $nameWithoutExt = pathinfo($fileName, PATHINFO_FILENAME);
+            $profile = Profiles::where('full_name', $nameWithoutExt)->first();
+            if ($profile) {
+                $profile->picture = $fileName;
+                $profile->save();
+                $updated++;
+            } else {
+                $unmatched[] = $nameWithoutExt;
+            }
+        }
+
+        return response()->json([
+            'message'   => 'Files uploaded successfully',
+            'updated'   => $updated,
+            'unmatched' => $unmatched,
+        ]);
     }
 
     public function saveprofileextrainfo(Request $request)

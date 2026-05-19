@@ -11,7 +11,6 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\VoterController;
 use App\Http\Controllers\SettingsController;
 use FastRoute\RouteCollector;
-use App\Http\Middleware\checkSessionExpiry;
 
 
 
@@ -36,7 +35,7 @@ Route::fallback(function () {
     return redirect('/');
 });
 Route::post("/home",[loginController::class,'gotohomepage'])
-    ->name('home')->middleware(checkSessionExpiry::class);
+    ->name('home')->middleware('checkSessionExpiry');
 
 Route::post("/savesettings",[SettingsController::class,'savesettings'])->name('savesettings');
 Route::get("/settings",[SettingsController::class,'showsettingsform'])->name('settings');
@@ -61,6 +60,7 @@ Route::get("/idcard",[UsersController::class,'showidentificationcard'])->name('i
 Route::get("/getidcard/{prfcode}/{election_code}",[UsersController::class,'getidcard'])->name('getidcard');
 Route::get("/getevents/{prfcode}",[UsersController::class,'getevents'])->name('getidcard');
 Route::post("/saveprofileextrainfo",[UsersController::class,'saveprofileextrainfo'])->name('saveprofileextrainfo');
+Route::post("/importcardinfo",[UsersController::class,'importCardInfo'])->name('importcardinfo');
 
 //====================subject controller
 Route::get("/subjectmanager",[SubjectController::class,'ShowSubjectManagerForm'])->name('subjectmanager');
@@ -86,6 +86,7 @@ Route::get("/candidatemanager",[CandidateController::class,'ShowCandidateManager
 Route::get("/candidatemanager/{election_code}/{group_code}/{round_number}",[CandidateController::class,'getcandidatesbygroup'])->name('candidatemanagerbygroup');
 Route::post("/savecandidateinfo",[CandidateController::class,'savecandidateinfo'])->name('savecandidateinfo');
 Route::post("/savecandidatelist",[CandidateController::class,'savecandidatelist'])->name('savecandidatelist');
+Route::delete("/deletecandidatelist/{group_code}",[CandidateController::class,'deleteCandidateList'])->name('deletecandidatelist');
 Route::post("/resetcandidate",[CandidateController::class,'resetcandidate'])->name('resetcandidate');
 //=================Candidate controller
 //=================Voter controller
@@ -108,6 +109,9 @@ Route::get("/getvoterschoosen/{hashMapJson_str}",[VoterController::class,'getvot
 //=================Group controller
 Route::get("/groupmanager",[GroupController::class,'ShowGroupManagerForm'])->name('groupmanager');
 Route::get("/groupslist",[GroupController::class,'ShowGroupsListForm'])->name('groupslist');
+Route::get("/getvotergroups/{electioncode}",[GroupController::class,'getVoterGroups'])->name('getvotergroups');
+Route::put("/updatevotergroup/{voter_group_code}",[GroupController::class,'updateVoterGroup'])->name('updatevotergroup');
+Route::delete("/deletevotergroup/{voter_group_code}",[GroupController::class,'deleteVoterGroup'])->name('deletevotergroup');
 //=================Group controller
 //=================Leader controller
 Route::get("/leadermanager",[LeaderController::class,'ShowLeaderManagerForm'])->name('leadermanager');

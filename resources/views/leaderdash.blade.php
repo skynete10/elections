@@ -12,6 +12,7 @@
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
       <!-- MDBootstrap CSS CDN -->
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/css/mdb.min.css">
+      <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
       <!-- MDBootstrap DataTables CSS CDN -->
       <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
       <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
@@ -20,83 +21,288 @@
    </head>
    <body>
       <style>
-       /* Customize the back arrow color */
-    .back-arrow {
-      color: #6c757d; /* Gray color */
-    }
-    /* Additional styles */
-    .arrow-container {
-      
-      padding-top: 15px; /* Add some padding for spacing */
-    }
-       /* Define your animation here */
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-
-  /* Define animation class */
-  .refresh-animation {
-    animation: spin 1s linear infinite;
-  }
-             #pageMessages {
-      position: fixed;
-      bottom: 15px;
-      right: 15px;
-      width: 100%;
-    }
-         .green-check {
-      color: green;
-    }
-         .red-x {
-      color: red;
-    }
-         .active-circle {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background-color: green;
-      margin-right: 5px; /* Adjust as needed */
-    }
-    .disactive-circle {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background-color: red;
-      margin-right: 5px; /* Adjust as needed */
-    }
-         .navbar-nav {
-         font-size: 18px;
-         /* Adjust the font size as needed */
+         body {
+         background: linear-gradient(145deg, #e8f0fb 0%, #f3f7ff 55%, #e4edf8 100%) !important;
          }
-         .navbar-brand img {
+         .leader-navbar {
+         background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+         padding: 0.75rem 1.5rem;
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         box-shadow: 0 4px 20px rgba(10,22,60,0.25);
+         position: relative;
+         z-index: 10;
+         direction: rtl;
+         }
+         .leader-navbar::after {
+         content: '';
+         position: absolute;
+         bottom: 0;
+         left: 0;
+         right: 0;
+         height: 3px;
+         background: linear-gradient(90deg, #c8920a, #f0c94d, #c8920a);
+         }
+         .leader-navbar-left {
+         display: flex;
+         align-items: center;
+         gap: 0.75rem;
+         flex-wrap: wrap;
+         }
+         .leader-nav-brand {
+         display: flex;
+         align-items: center;
+         gap: 0.65rem;
+         text-decoration: none;
+         }
+         .leader-nav-brand:hover {
+         text-decoration: none;
+         }
+         .leader-nav-brand img {
+         width: 36px;
+         height: 36px;
          border-radius: 50%;
+         border: 2px solid rgba(212,168,32,0.5);
+         object-fit: cover;
+         box-shadow: 0 2px 8px rgba(0,0,0,0.25);
          }
-         /* Custom CSS for DataTable header font weight */
+         .leader-nav-brand span {
+         font-weight: 800;
+         font-size: 1rem;
+         color: #fff;
+         }
+         .leader-nav-link {
+         font-size: 0.88rem;
+         font-weight: 600;
+         color: #f0c94d;
+         text-decoration: none;
+         display: flex;
+         align-items: center;
+         gap: 0.35rem;
+         border: 1px solid rgba(240,201,77,0.3);
+         border-radius: 2rem;
+         padding: 0.3rem 0.85rem;
+         transition: background 0.18s, color 0.18s;
+         }
+         .leader-nav-link:hover {
+         background: rgba(240,201,77,0.12);
+         color: #f0c94d;
+         text-decoration: none;
+         }
+         .leader-nav-logout {
+         font-size: 0.88rem;
+         font-weight: 600;
+         color: rgba(255,255,255,0.82);
+         text-decoration: none;
+         display: flex;
+         align-items: center;
+         gap: 0.35rem;
+         border: 1px solid rgba(255,255,255,0.2);
+         border-radius: 2rem;
+         padding: 0.3rem 0.85rem;
+         transition: background 0.18s, color 0.18s;
+         }
+         .leader-nav-logout:hover {
+         background: rgba(255,255,255,0.1);
+         color: #fff;
+         text-decoration: none;
+         }
+         body::after {
+         content: '';
+         position: fixed;
+         inset: 0;
+         background-image: radial-gradient(circle, rgba(30,58,112,0.05) 1.5px, transparent 1.5px);
+         background-size: 28px 28px;
+         pointer-events: none;
+         z-index: 0;
+         }
+         .leader-page {
+         position: relative;
+         z-index: 1;
+         min-height: calc(100vh - 56px);
+         padding: 2.5rem 1rem;
+         }
+         .leader-card {
+         background: #fff;
+         border-radius: 1.25rem;
+         overflow: hidden;
+         box-shadow: 0 4px 6px rgba(30,58,112,0.05), 0 20px 50px rgba(30,58,112,0.11), 0 0 0 1px rgba(212,168,32,0.2);
+         }
+         .leader-card::before {
+         content: '';
+         display: block;
+         height: 4px;
+         background: linear-gradient(90deg, #c8920a, #f0c94d, #c8920a);
+         }
+         .leader-card-header {
+         background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+         border-bottom: none;
+         padding: 1.1rem 1.75rem;
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         flex-wrap: wrap;
+         gap: 0.75rem;
+         }
+         .leader-card-title {
+         display: flex;
+         align-items: center;
+         gap: 0.75rem;
+         color: #fff;
+         }
+         .leader-header-icon {
+         width: 40px;
+         height: 40px;
+         border-radius: 0.6rem;
+         background: rgba(212,168,32,0.15);
+         border: 1px solid rgba(212,168,32,0.3);
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         color: #f0c94d;
+         }
+         .leader-card-title h5,
+         .leader-card-title p {
+         margin: 0;
+         }
+         .leader-card-title h5 {
+         font-weight: 700;
+         font-size: 1.05rem;
+         }
+         .leader-card-title p {
+         color: rgba(255,255,255,0.74);
+         font-size: 0.85rem;
+         margin-top: 0.15rem;
+         }
+         .leader-toolbar {
+         display: flex;
+         align-items: center;
+         gap: 0.65rem;
+         flex-wrap: wrap;
+         }
+         .leader-date {
+         height: 40px;
+         border-radius: 2rem;
+         border: 1.5px solid #dde3ef;
+         padding: 0 1rem;
+         font-size: 0.88rem;
+         color: #0f1f40;
+         min-width: 170px;
+         }
+         .leader-date:focus {
+         border-color: #d4a820;
+         box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
+         outline: none;
+         }
+         .btn-leader-refresh {
+         width: 40px;
+         height: 40px;
+         border-radius: 0.65rem;
+         border: none;
+         background: linear-gradient(135deg, #c8920a, #f0c94d, #c8920a);
+         color: #1a2e0f;
+         box-shadow: 0 3px 12px rgba(212,168,32,0.35);
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         cursor: pointer;
+         }
+         .leader-table-wrap {
+         padding: 1.25rem 1.5rem 1.5rem;
+         border-top: 3px solid #d4a820;
+         }
+         #dataTable1 {
+         border-collapse: separate !important;
+         border-spacing: 0;
+         width: 100% !important;
+         }
+         #dataTable1 thead tr {
+         background: linear-gradient(135deg, #f8f4e8, #fef9e7);
+         }
          #dataTable1 thead th {
-         font-weight: bold;
-         font-size: 20px;
+         font-weight: 700;
+         font-size: 0.82rem;
+         color: #1e3a70;
+         border: none !important;
+         border-bottom: 2px solid rgba(212,168,32,0.3) !important;
+         padding: 0.75rem;
+         white-space: nowrap;
+         }
+         #dataTable1 tbody tr {
+         transition: background 0.15s;
+         }
+         #dataTable1 tbody tr:hover {
+         background: #fef9e7 !important;
          }
          #dataTable1 tbody td {
-         font-size: 14px;
+         font-size: 0.88rem;
+         color: #1e3a70;
+         border-color: #f0ecd8 !important;
+         padding: 0.6rem 0.75rem;
+         vertical-align: middle;
          }
-         .tooltip-inner {
-         max-width: 350px;
-         /* the minimum width */
+         .status-icon-yes {
+         color: #198754;
+         font-size: 0.95rem;
          }
-         .pagination .page-item.active .page-link {
-         background-color: #0d6efd;
+         .status-icon-no {
+         color: #dc3545;
+         font-size: 0.95rem;
          }
-         div.dataTables_wrapper div.dataTables_paginate ul.pagination .page-item.active .page-link:focus {
-         background-color: #0d6efd;
+         .btn-refresh-row {
+         width: 30px;
+         height: 30px;
+         border-radius: 0.45rem;
+         background: #f0fff4;
+         border: 1.5px solid #b2f0c8;
+         color: #198754;
+         font-size: 0.78rem;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         cursor: pointer;
+         transition: background 0.15s, border-color 0.15s, color 0.15s;
          }
-         .pagination .page-item.active .page-link:hover {
-         background-color: #0d6efd;
+         .btn-refresh-row:hover {
+         background: #198754;
+         border-color: #198754;
+         color: #fff;
+         }
+         #pageMessages {
+         position: fixed;
+         bottom: 15px;
+         right: 15px;
+         width: min(420px, calc(100% - 30px));
+         z-index: 1055;
          }
          .dataTables_filter {
          display: none;
+         }
+         .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+         .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+         background: #1e3a70 !important;
+         color: #fff !important;
+         border-color: #1e3a70 !important;
+         border-radius: 0.45rem;
+         }
+         @keyframes spin {
+         0% { transform: rotate(0deg); }
+         100% { transform: rotate(360deg); }
+         }
+         .refresh-animation {
+         animation: spin 1s linear infinite;
+         }
+         @media (max-width: 575.98px) {
+         .leader-navbar {
+         align-items: stretch;
+         flex-direction: column;
+         gap: 0.75rem;
+         }
+         .leader-navbar-left,
+         .leader-nav-logout {
+         justify-content: center;
+         }
          }
       </style>
       <!-- Navbar -->
@@ -113,45 +319,28 @@
        }
       }
      ?>
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-         <a class="navbar-brand" href="{{ route('guesthome') }}">
-        
-         @if($users)
-         @if($users->picture)
-      <img src="{{ URL('../profile_picture/' . $users->picture) }}" alt="Profile Picture" width="30" height="30" class="d-inline-block align-top">
-      @else
-      <img src="{{ URL('images/logo.webp') }}" alt="Profile Picture" width="30" height="30" class="d-inline-block align-top">
-      @endif
-         {{$users->full_name}}
-         @endif
-         </a>
-         <a class="navbar-brand" href="{{ route('leaderdash') }}">
-         @if($isleader)
-         <span >أفراد المجموعة</span>
-         @endif
-         </a>
-         <!-- Toggle button for mobile -->
-         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-         <span class="navbar-toggler-icon"></span>
-         </button>
-         <!-- Navbar links -->
-         <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- Logout Icon -->
-            <ul class="navbar-nav ml-auto">
-               <li class="nav-item">
-                  <a class="nav-link" href="{{ route('logout', ['profile_code' => $users->profile_code])}}">
-                  <i class="fas fa-sign-out-alt"></i> خروج
-                  </a>
-               </li>
-            </ul>
+      <nav class="leader-navbar">
+         <div class="leader-navbar-left">
+            <a class="leader-nav-brand" href="{{ route('guesthome') }}">
+               @if($users)
+                  @if($users->picture)
+                     <img src="{{ URL('../profile_picture/' . $users->picture) }}" alt="صورة">
+                  @else
+                     <img src="{{ URL('images/logo.webp') }}" alt="شعار">
+                  @endif
+                  <span>{{ $users->full_name }}</span>
+               @endif
+            </a>
+            @if($isleader)
+               <a class="leader-nav-link" href="{{ route('leaderdash') }}">
+                  <i class="fas fa-users"></i> أفراد المجموعة
+               </a>
+            @endif
          </div>
+         <a class="leader-nav-logout" href="{{ route('logout', ['profile_code' => $users->profile_code])}}">
+            <i class="fas fa-sign-out-alt"></i> خروج
+         </a>
       </nav>
-  <!-- Back arrow -->
-  <div class="container arrow-container">
-  <a href="{{ route('guesthome') }}">
-    <i class="fas fa-arrow-left fa-2x back-arrow"></i>
-  </a>
-</div>
       <div class="loading-container" style="display:none;">
          <div class="progress">
             <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
@@ -160,9 +349,6 @@
       <div id="pageMessages">
 
   </div>
-      <main class="py-4">
-         @yield('content')
-      </main>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha3/0.8.0/sha3.min.js"></script>
       <!-- Bootstrap JS and Popper.js CDN -->
       <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.1/dist/umd/popper.min.js"></script>
@@ -171,50 +357,44 @@
       <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
       <!-- MDBootstrap JS CDN -->
       <script src="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/js/mdb.min.js"></script>
-   </body>
    <section dir="rtl">
-      <!-- Table with MDBootstrap DataTables -->
-      <div class="container mt-5 ">
-      <div class="container mt-4" style="text-align: center;">
-         <span class="custom-label">
-            <h4 class="text-xl">@if($electionobj)
-               العملية الإنتخابية :
-               {{$electionobj->election_name}}
-               @endif
-            </h4>
-            <h5 class="text-xl" id="round_count">
-            </h5>
-         </span>
-      </div>
-      <div class="dropdown-divider"></div>
-      <div class="container mt-5">
-        
-         <div class="modal-header">
-
-<input type="date" class="form-control rounded" id="input_filter_date" name="input_filter_date" onchange="fetchdata(this.value)"/>
-
-<button class="btn btn-primary mt-0" type="button" id="btnrefreshleaderdash">
-  <i class="fas fa-refresh"></i>
-</button>
-
-
-</div>
-         <div class="datatable" data-mdb-datatable-init data-mdb-striped="true" data-mdb-bordered="true" data-mdb-full-pagination="true" data-mdb-selectable="true" data-mdb-sm="true">
-            <table id="dataTable1" class="table table-striped table-bordered table-sm" style="width:100%">
-               <thead class="text-center">
-                  <tr>
-                     <th class="text-center">الناخب</th>
-                     <th class="text-center">تسجيل الدخول</th>
-                     <th class="text-center">التصويت</th>
-                     <th class="text-center"></th>
-                     <th class="text-center"></th>
-                     <th class="text-center"></th>
-                     <th class="text-center">prf_code</th>
-                  </tr>
-               </thead>
-               <tbody class="text-center">
-               </tbody>
-            </table>
+      <div class="leader-page">
+         <div class="container-fluid" style="max-width: 1200px;">
+            <div class="leader-card">
+               <div class="leader-card-header">
+                  <div class="leader-card-title">
+                     <div class="leader-header-icon"><i class="fas fa-users"></i></div>
+                     <div>
+                        <h5>أفراد المجموعة</h5>
+                        <p>@if($electionobj) العملية الإنتخابية : {{$electionobj->election_name}} @endif</p>
+                     </div>
+                  </div>
+                  <div class="leader-toolbar">
+                     <input type="date" class="leader-date" id="input_filter_date" name="input_filter_date" onchange="fetchdata(this.value)"/>
+                     <button class="btn-leader-refresh" type="button" id="btnrefreshleaderdash" title="تحديث">
+                        <i class="fas fa-refresh"></i>
+                     </button>
+                  </div>
+               </div>
+               <div class="leader-table-wrap table-responsive">
+                  <table id="dataTable1" class="table table-bordered table-sm" style="width:100%">
+                     <thead class="text-center">
+                        <tr>
+                           <th class="text-center">الناخب</th>
+                           <th class="text-center">رقم الهاتف</th>
+                           <th class="text-center">الرمز</th>
+                           <th class="text-center">تسجيل الدخول</th>
+                           <th class="text-center">التصويت</th>
+                           <th class="text-center"></th>
+                           <th class="text-center">الحالة</th>
+                           <th class="text-center"></th>
+                           <th class="text-center">prf_code</th>
+                        </tr>
+                     </thead>
+                     <tbody class="text-center"></tbody>
+                  </table>
+               </div>
+            </div>
          </div>
       </div>
    </section>
@@ -257,16 +437,16 @@
                  columnDefs: [{
                          className: 'dt-center',
                          targets: '_all'
-                     },{
+          }, {
             orderable: true,
             className: 'reorder',
-            targets: [0, 1, 2]
-          },{
-                    "targets": [3,6],
+            targets: [0, 1, 2, 3, 4]
+          }, {
+                    "targets": [5,8],
                     "visible": false
 
-                },{
-                    "targets": [5],
+                }, {
+                    "targets": [7],
                     "visible": sett_id_var
 
                 },
@@ -274,22 +454,22 @@
             orderable: false,
             targets: '_all'
           }, {
-            targets: 4,
+            targets: 6,
             render: function(data, type, row, meta) {
               
-              if (row[3]=='1') {
-                return '<i class="fas fa-check green-check"></i>';
+              if (row[5]=='1') {
+                return '<i class="fas fa-check-circle status-icon-yes"></i>';
               }else{
-               return '<i class="fas fa-times red-x"></i>';
+               return '<i class="fas fa-times-circle status-icon-no"></i>';
               }
               return data;
             }
           }, {
-            targets: 5,
+            targets: 7,
             render: function(data, type, row, meta) {
               
               if (type === 'display') {
-                return '<i class="fa fa-refresh" aria-hidden="true" id="refreshIcon" ></i>';
+                return '<button class="btn-refresh-row" title="إعادة تفعيل الرمز"><i class="fa fa-refresh" aria-hidden="true"></i></button>';
               }
               return data;
             }
@@ -306,7 +486,7 @@
             });
 
 
-            $('#dataTable1').on('click', 'tbody td:last-child', function() {
+            $('#dataTable1').on('click', '.btn-refresh-row', function() {
         // Get the row index
         startAnimation(this);
         var rowIndex = $('#dataTable1').DataTable().row($(this).closest('tr')).index();
@@ -316,9 +496,9 @@
         
         // Log or do something with the row data
         // Example: Open a modal with row details
-        var prf_code = rowData[6];
+        var prf_code = rowData[8];
 
-        resetusercode(prf_code,rowIndex);
+        resetusercode(prf_code,rowIndex,this);
       });
       
        function fetchdata(senderobj){
@@ -338,8 +518,8 @@
                
                voters_arr.forEach(function(voter, index) {
                
-                   var new_row = [voter['voter_name'], voter['loggedin'],
-                   voter['votestatus'],voter['isconnected'],'','',voter['profile_code']];
+                   var new_row = [voter['voter_name'], voter['mobile'], voter['usercode'],
+                   voter['loggedin'], voter['votestatus'], voter['isconnected'], '', '', voter['profile_code']];
                  
                    datatable1_dataset.push(new_row);
                  });
@@ -351,15 +531,11 @@
              });
        }
 
-       function resetusercode(prfcode,rowIndex) {
-      var refreshIcon = document.getElementById('refreshIcon');
-      $('#refreshIcon').addClass("rotate");
-
+       function resetusercode(prfcode,rowIndex,button) {
       axios.put('/resetusercode/' + prfcode)
         .then(response => {
-          $('#refreshIcon').removeClass("rotate");
           createAlert('', 'تم تفعيل الرمز', '', 'success', true, true, 'pageMessages');
-          stopAnimation();
+          stopAnimation(button);
           // Find the row where column 8 (index 7) has the value 'prfcode'
          
         })
@@ -463,4 +639,5 @@ function startAnimation(icon) {
   $(icon).removeClass('refresh-animation');
 }
    </script>
+   </body>
 </html>

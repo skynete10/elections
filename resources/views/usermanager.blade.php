@@ -3,55 +3,111 @@
 @section('content')
 
 <style>
+  /* ── Page background — matches login ── */
+  body {
+    background: linear-gradient(145deg, #e8f0fb 0%, #f3f7ff 55%, #e4edf8 100%) !important;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(30,58,112,0.05) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    opacity: 0.16;
+    animation: orbFloat 12s ease-in-out infinite;
+    z-index: 0;
+  }
+  .orb-1 { width:460px;height:460px;background:#bfdbfe;top:-130px;left:-90px;animation-delay:0s; }
+  .orb-2 { width:380px;height:380px;background:#fde68a;bottom:-90px;right:-70px;animation-delay:-6s; }
+  @keyframes orbFloat {
+    0%,100% { transform:scale(1); }
+    50%      { transform:scale(1.14) translate(18px,-18px); }
+  }
+
   .um-page {
-    background: linear-gradient(160deg, #f0f4ff 0%, #f8faff 100%);
+    position: relative;
+    z-index: 1;
     min-height: calc(100vh - 72px);
     padding: 2.5rem 1rem;
   }
 
+  /* ── Card ── */
   .um-card {
     background: #fff;
-    border-radius: 1rem;
-    border: 1px solid #dce8ff;
-    box-shadow: 0 4px 24px rgba(13,110,253,0.07), 0 1px 4px rgba(0,0,0,0.04);
+    border-radius: 1.25rem;
     overflow: hidden;
+    box-shadow:
+      0 4px 6px rgba(30,58,112,0.05),
+      0 20px 50px rgba(30,58,112,0.11),
+      0 0 0 1px rgba(212,168,32,0.2);
   }
 
+  /* Gold top accent line */
+  .um-card::before {
+    content: '';
+    display: block;
+    height: 4px;
+    background: linear-gradient(90deg, #c8920a, #f0c94d, #c8920a);
+  }
+
+  /* ── Card header — dark navy like login ── */
   .um-card-header {
-    background: linear-gradient(135deg, #f0f6ff, #ddeaff);
-    border-bottom: 1px solid #c9dcff;
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
     padding: 1.25rem 1.75rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    position: relative;
+  }
+
+  /* Corner ornament */
+  .um-card-header::after {
+    content: '✦';
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(212,168,32,0.3);
+    font-size: 1rem;
   }
 
   .um-card-header .um-header-icon {
     width: 40px; height: 40px;
     border-radius: 0.6rem;
-    background: #0d6efd;
+    background: rgba(212,168,32,0.15);
+    border: 1px solid rgba(212,168,32,0.3);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
 
-  .um-card-header .um-header-icon i { color: #fff; font-size: 1rem; }
+  .um-card-header .um-header-icon i { color: #f0c94d; font-size: 1rem; }
 
   .um-card-header h5 {
     margin: 0;
     font-weight: 700;
-    font-size: 1.1rem;
-    color: #1a3a6b;
+    font-size: 1.05rem;
+    color: #fff;
   }
 
-  .um-card-body { padding: 1.75rem; }
+  .um-card-body { padding: 1.75rem; border-top: 3px solid #d4a820; }
 
-  /* Section label */
+  /* ── Section label ── */
   .um-section-label {
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: #3a5a90;
+    color: #1e3a70;
     margin-bottom: 0.9rem;
     display: flex;
     align-items: center;
@@ -62,34 +118,36 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: #dce8ff;
+    background: linear-gradient(90deg, #d4a820, transparent);
   }
 
-  /* Labels */
+  .um-section-label i { color: #c8920a !important; }
+
+  /* ── Labels ── */
   .um-label {
     font-size: 0.8rem;
-    font-weight: 600;
-    color: #3a5a90;
+    font-weight: 700;
+    color: #1e3a70;
     margin-bottom: 0.4rem;
     display: block;
   }
 
-  /* Inputs */
+  /* ── Inputs ── */
   .um-input {
     width: 100%;
     height: 44px;
     padding: 0 0.85rem;
-    border-radius: 0.6rem;
-    border: 1.5px solid #dce8ff;
+    border-radius: 0.65rem;
+    border: 1.5px solid #dde3ef;
     background: #f8faff;
     font-size: 0.92rem;
-    color: #1a3a6b;
+    color: #0f1f40;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
 
   .um-input:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    border-color: #d4a820;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
     background: #fff;
     outline: none;
   }
@@ -97,36 +155,36 @@
   .um-textarea {
     width: 100%;
     padding: 0.6rem 0.85rem;
-    border-radius: 0.6rem;
-    border: 1.5px solid #dce8ff;
+    border-radius: 0.65rem;
+    border: 1.5px solid #dde3ef;
     background: #f8faff;
     font-size: 0.92rem;
-    color: #1a3a6b;
+    color: #0f1f40;
     resize: vertical;
     min-height: 90px;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
 
   .um-textarea:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    border-color: #d4a820;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
     background: #fff;
     outline: none;
   }
 
-  /* File input */
+  /* ── File input ── */
   .um-file-label {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     height: 44px;
     padding: 0 1.1rem;
-    border-radius: 0.6rem;
-    border: 1.5px dashed #9bbfff;
-    background: #f0f6ff;
+    border-radius: 0.65rem;
+    border: 1.5px dashed rgba(212,168,32,0.45);
+    background: #fffdf5;
     font-size: 0.88rem;
     font-weight: 600;
-    color: #2c4a7c;
+    color: #1e3a70;
     cursor: pointer;
     transition: background 0.18s, border-color 0.18s;
     width: 100%;
@@ -134,40 +192,45 @@
   }
 
   .um-file-label:hover {
-    background: #e2eaff;
-    border-color: #5a9bff;
+    background: #fef9e7;
+    border-color: #d4a820;
   }
 
   #fileName {
     font-size: 0.78rem;
-    color: #6c757d;
+    color: #94a3b8;
     margin-top: 0.35rem;
     display: block;
   }
 
-  /* Toggle */
+  /* ── Toggle ── */
   .um-toggle-wrap {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    background: #f0f4ff;
-    border: 1.5px solid #dce8ff;
-    border-radius: 0.6rem;
+    background: #f8f4e8;
+    border: 1.5px solid rgba(212,168,32,0.3);
+    border-radius: 0.65rem;
     padding: 0.65rem 1rem;
   }
 
   .um-toggle-wrap .custom-control-label {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #1a3a6b;
+    color: #1e3a70;
     cursor: pointer;
   }
 
-  /* Photo upload panel */
+  .custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #c8920a;
+    border-color: #c8920a;
+  }
+
+  /* ── Photo panel ── */
   .um-photo-panel {
     background: #f8faff;
-    border: 1.5px solid #dce8ff;
-    border-radius: 0.85rem;
+    border: 1.5px solid #dde3ef;
+    border-radius: 1rem;
     padding: 1.5rem 1rem;
     display: flex;
     flex-direction: column;
@@ -178,8 +241,8 @@
   .um-photo-panel .photo-placeholder {
     width: 120px; height: 120px;
     border-radius: 50%;
-    background: #eef4ff;
-    border: 2px dashed #9bbfff;
+    background: #f8f4e8;
+    border: 2px dashed rgba(212,168,32,0.4);
     display: flex; align-items: center; justify-content: center;
     margin-bottom: 1rem;
     overflow: hidden;
@@ -187,60 +250,77 @@
 
   .um-photo-panel .photo-placeholder i {
     font-size: 2.5rem;
-    color: #9bbfff;
+    color: #d4a820;
+    opacity: 0.5;
   }
 
   #image-preview img {
     width: 120px; height: 120px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #c2d9ff;
-    box-shadow: 0 4px 14px rgba(13,110,253,0.12);
+    border: 3px solid rgba(212,168,32,0.4);
+    box-shadow: 0 4px 14px rgba(30,58,112,0.1);
   }
 
   .um-photo-panel p {
     font-size: 0.78rem;
-    color: #8aa4cc;
+    color: #94a3b8;
     margin: 0.6rem 0 0;
   }
 
-  /* Buttons */
+  /* ── Buttons ── */
   .btn-um-primary {
-    height: 42px; padding: 0 1.5rem;
-    border-radius: 0.6rem;
-    font-size: 0.92rem; font-weight: 600;
-    background: #0d6efd; border: none; color: #fff;
-    box-shadow: 0 3px 12px rgba(13,110,253,0.22);
-    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    height: 44px; padding: 0 1.5rem;
+    border-radius: 0.65rem;
+    font-size: 0.92rem; font-weight: 800;
+    font-family: 'Cairo', sans-serif;
+    border: none;
+    color: #1a2e0f;
+    background: linear-gradient(135deg, #c8920a 0%, #f0c94d 45%, #d4a820 75%, #c8920a 100%);
+    background-size: 200% 200%;
+    animation: goldShift 5s ease infinite;
+    box-shadow: 0 4px 16px rgba(212,168,32,0.38);
+    transition: transform 0.15s, box-shadow 0.2s;
     cursor: pointer;
     display: inline-flex; align-items: center; gap: 0.45rem;
   }
-
-  .btn-um-primary:hover {
-    background: #0b5ed7;
-    transform: translateY(-1px);
-    box-shadow: 0 5px 16px rgba(13,110,253,0.3);
-    color: #fff;
+  @keyframes goldShift {
+    0%,100% { background-position:0% 50%; }
+    50%      { background-position:100% 50%; }
   }
+  .btn-um-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(212,168,32,0.5);
+    color: #1a2e0f;
+  }
+  .btn-um-primary:active { transform: translateY(0); }
+  .btn-um-primary .waves-ripple { background: rgba(255,255,255,0.45); }
 
   .btn-um-secondary {
-    height: 42px; padding: 0 1.25rem;
-    border-radius: 0.6rem;
-    font-size: 0.92rem; font-weight: 600;
-    background: #f0f4ff;
-    border: 1.5px solid #dce8ff;
-    color: #3a5a90;
-    transition: background 0.2s, border-color 0.2s;
+    height: 44px; padding: 0 1.25rem;
+    border-radius: 0.65rem;
+    font-size: 0.92rem; font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    background: #fff;
+    border: 1.5px solid #dde3ef;
+    color: #1e3a70;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
     cursor: pointer;
     display: inline-flex; align-items: center; gap: 0.45rem;
   }
 
   .btn-um-secondary:hover {
-    background: #e2eaff;
-    border-color: #9bbfff;
-    color: #1a3a6b;
+    background: #f8f4e8;
+    border-color: rgba(212,168,32,0.45);
+    color: #1a2e0f;
   }
 </style>
+
+<link rel="stylesheet" href="{{ URL('css/cairo.css') }}">
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
 
 <div class="um-page" dir="rtl">
   <div class="container" style="max-width: 900px;">

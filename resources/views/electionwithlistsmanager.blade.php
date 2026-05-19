@@ -78,55 +78,54 @@
 
                 </div>
                 <div class="row">
-                    <!-- First DataTable -->
-                    <div class="col-md-6">
-                        <table id="dataTable1" class="table table-striped table-bordered table-sm">
-                            <thead >
-                                <tr style="width: 10px;">
-                                    <th colspan="3" class="text-center" style="font-size:18px;">لوائح الإختيار</th>
-                                </tr>
-                                <tr class="text-center" style="font-weight: bold;">
-                                    <th></th>
-                                    <th>اسم اللائحة</th>
-                                    <th>معلومات</th>
-                                    <th style="display:none;"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            @if($ListMasters)
-            @foreach ($ListMasters as $listmaster)
-                                <tr class="text-center">
-                                    <td><input type="checkbox" class="filled-in chk-col-red chk-md" 
-                                    id="customCheckbox2"  onclick="moveChooseUserToChoosen(this)"></td>
-                                    <td>{{ $listmaster->list_name }}</td>
-                                    <td>{{ $listmaster->list_info }}</td>
-                                    <td style="display:none;">{{ $listmaster->list_code }}</td>
-                                </tr>
-                                @endforeach
-            @endif
-                                <!-- Add more rows as needed -->
-                            </tbody>
-                        </table>
+                    <!-- First Panel -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header text-center fw-bold" style="font-size:18px;">لوائح الإختيار</div>
+                            <div class="card-body p-0">
+                                <table id="dataTable1" class="table table-striped table-bordered table-sm mb-0">
+                                    <thead>
+                                        <tr class="text-center" style="font-weight:bold;">
+                                            <th></th>
+                                            <th>اسم اللائحة</th>
+                                            <th>معلومات</th>
+                                            <th style="display:none;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    @if($ListMasters)
+                                        @foreach ($ListMasters as $listmaster)
+                                        <tr class="text-center">
+                                            <td><input type="checkbox" class="filled-in chk-col-red chk-md" onclick="moveChooseUserToChoosen(this)"></td>
+                                            <td>{{ $listmaster->list_name }}</td>
+                                            <td>{{ $listmaster->list_info }}</td>
+                                            <td style="display:none;">{{ $listmaster->list_code }}</td>
+                                        </tr>
+                                        @endforeach
+                                    @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Second DataTable -->
-                    <div class="col-md-6">
-                        <table id="dataTable2" class="table table-striped table-bordered table-sm">
-                            <thead>
-                            <tr style="width: 10px;" >
-                                    <th colspan="3" class="text-center" style="font-size:18px;">اللوائح المختارة</th>
-                                </tr>
-                                <tr class="text-center" style="font-weight: bold;">
-                                <th>اسم اللائحة</th>
-                                    <th>معلومات</th>
-                                    <th style="display:none;"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                               
-                                <!-- Add more rows as needed -->
-                            </tbody>
-                        </table>
+                    <!-- Second Panel -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-header text-center fw-bold" style="font-size:18px;">اللوائح المختارة</div>
+                            <div class="card-body p-0">
+                                <table id="dataTable2" class="table table-striped table-bordered table-sm mb-0">
+                                    <thead>
+                                        <tr class="text-center" style="font-weight:bold;">
+                                            <th>اسم اللائحة</th>
+                                            <th>معلومات</th>
+                                            <th style="display:none;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -155,35 +154,6 @@
                     <div class="form-group text-right">
                         <label for="address">معلومات عن اللائحة</label>
                         <textarea class="form-control" id="input_address" name="input_address"></textarea>
-                    </div>
-                    <!-- First DataTable -->
-                    <div class="col-md-12">
-                        <table id="dataTable1" class="table table-striped table-bordered border-primary table-sm">
-                            <thead>
-                                <tr style="width: 10px;">
-                                    <th colspan="3" class="text-center" style="font-size:18px;">لائحة اختيار المرشحين</th>
-                                </tr>
-                                <tr class="text-center" style="font-weight: bold;">
-                                    <th></th>
-                                    <th>اسم المرشح</th>
-                                    <th>رقم الهاتف</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            @if($Profiles)
-            @foreach ($Profiles as $profile)
-            <tr class="text-center">
-                                    <td><input type="checkbox" class="filled-in chk-col-red chk-md" 
-                                    id="customCheckbox2"  ></td>
-                                    <td>{{ $profile->full_name }}</td>
-                                    <td>{{ $profile->mobile }}</td>
-                                    <td style="display:none;">{{ $profile->profile_code }}</td>
-                                </tr>
-                                @endforeach
-            @endif
-                                <!-- Add more rows as needed -->
-                            </tbody>
-                        </table>
                     </div>
                 </div>
                 <div class="modal-footer ">

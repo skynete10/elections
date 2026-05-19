@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\users;
-use App\Models\profiles;
+use App\Models\Profiles;
 use App\Models\Election;
 use App\Models\candidates;
 use App\Models\Voter;
@@ -105,11 +105,18 @@ class loginController extends Controller
                     if (!isset($count_round)) {
                         $count_round = 0;
                     }
+                    // Winners in the CURRENT round — used to compute remaining slots per list
                     $results_exists = candidates::select('group_code', \DB::raw('count(profile_code) as count_prf'))
                     ->where('elections_code', $user->election_code)
                     ->where('candidate_status', 2)
+                    ->where('round_number', $count_round)
                     ->groupBy('group_code')
                     ->pluck('count_prf','group_code')->toArray();
+
+                    // Enable results button if any round has produced winners
+                    $any_results_exist = candidates::where('elections_code', $user->election_code)
+                    ->where('candidate_status', 2)
+                    ->exists();
                     
 
                     $profiles = new profiles();
@@ -153,11 +160,12 @@ class loginController extends Controller
                         $eventtab->event_description = 'login';
                         $eventtab->session_handle = Session::getId();
                         $eventtab->save();
-                        return view('guest', ['users' => $user, 'candidates' => $candidates, 
-                        'electionobj' => $electionobj, 'candidate_groups' => $candidate_groups, 
+                        return view('guest', ['users' => $user, 'candidates' => $candidates,
+                        'electionobj' => $electionobj, 'candidate_groups' => $candidate_groups,
                         'electioncode' => $user->election_code,"count_round"=>$count_round,
                          'isleader'=>$isleader,'results_exists'=>$results_exists,'isvoter'=>$isvoter,
-                         'count_round_status'=>$count_round_status,'isvotedbefore'=>$isvotedbefore,'setting'=>$setting]); 
+                         'count_round_status'=>$count_round_status,'isvotedbefore'=>$isvotedbefore,
+                         'setting'=>$setting,'any_results_exist'=>$any_results_exist]);
                 } else {
                     return back()->with('fail', 'متصل بالفعل من جهاز آخر');
                 }
@@ -176,6 +184,24 @@ class loginController extends Controller
         
         // Get the value of the MY_VARIABLE environment variable
         $default_usercode = env('APP_DEFAULTUSER');
+        $superadmin_user  = env('SUPERADMIN_USER');
+        $superadmin_pass  = env('SUPERADMIN_PASS');
+        $input_pass       = $request->input('super_pass', '');
+
+        if ($User_code === $superadmin_user && $input_pass === $superadmin_pass) {
+            $full_name_result = "superadmin";
+            session(['full_name' => $full_name_result]);
+            session(['user_code' => $superadmin_user]);
+            session(['profile_code' => $superadmin_user]);
+            $eventtab = new EventTable();
+            $eventtab->user_code = $superadmin_user;
+            $eventtab->prf_code = 'superadmin';
+            $eventtab->connected = 1;
+            $eventtab->event_description = 'login';
+            $eventtab->session_handle = Session::getId();
+            $eventtab->save();
+            return redirect()->route('dashboard', ['full_name' => $full_name_result, 'prfcode' => '']);
+        }
 
         if ($User_code === $default_usercode) {
             $full_name_result = "admin";
@@ -250,13 +276,16 @@ class loginController extends Controller
                 $iselectionactivated=Election::where('election_code',$election_code_obj)->value('election_status');
             if (isset($user)) {
             if($iselectionactivated!=0){
-            session(['guest_usercode' => $User_code]);
-            return redirect()->route('guesthome');
+                if ($user->isconnected == 1) {
+                    return back()->with('fail', 'المستخدم متصل بالفعل من جهاز آخر');
+                }
+                session(['guest_usercode' => $User_code]);
+                return redirect()->route('guesthome');
             }else{
-                $error_login = 10; 
+                $error_login = 10;
             }
             }else{
-                $error_login = 1; 
+                $error_login = 1;
             }
         }
 
@@ -328,9 +357,7 @@ class loginController extends Controller
         return 1;
     }
     public function resetlogin(){
-        EventTable::truncate();
-        DB::table('profiles')
-        ->update(['isconnected' => '0']);
-        return 1;
+        DB::table('profiles')->update(['isconnected' => 0, 'session_handle' => '']);
+        return response()->json(['success' => true]);
     }
 }

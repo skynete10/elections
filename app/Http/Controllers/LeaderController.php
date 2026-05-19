@@ -27,10 +27,13 @@ class LeaderController extends Controller
         $votersGroups = Voter::where('election_code', $election_code)->
         where('voter_group_code','!=', '')
         ->pluck('voter_group_code', 'profile_code')->toarray();
-        //=======get all profiles who not specific for this leader_code
-        $allfreeprofiles = Profiles::whereNotIn('profile_code', function ($query) use ($leader_code) {
+        //=======all voters for this election, excluding those assigned to other leaders
+        $allfreeprofiles = Profiles::whereIn('profile_code', function ($query) use ($election_code) {
+            $query->select('profile_code')->from('voters')->where('election_code', $election_code);
+        })->whereNotIn('profile_code', function ($query) use ($leader_code, $election_code) {
             $query->select('voter_profile_code')->from('leader_voter_rel')
-            ->where('leader_profile_code', '!=', $leader_code);
+                ->where('leader_profile_code', '!=', $leader_code)
+                ->where('election_code', $election_code);
         })->get();
 
         $allfreeprofilesarray = array();

@@ -1,459 +1,501 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    /* ── Page ── */
-    .page-wrapper {
-        background: #f0f4ff;
-        min-height: calc(100vh - 62px);
-        padding: 2rem 1rem 3rem;
-    }
 
-    /* ── Page header ── */
-    .page-title {
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: #1a3a6b;
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-        margin-bottom: 1.5rem;
-    }
-    .page-title i { color: #0d6efd; }
-
-    /* ── Card ── */
-    .form-card {
-        background: #fff;
-        border-radius: 1rem;
-        box-shadow: 0 4px 20px rgba(13,110,253,.08);
-        border: 1px solid #dce8ff;
-        margin-bottom: 1.25rem;
-    }
-    .form-card-header {
-        padding: .9rem 1.25rem;
-        border-bottom: 1px solid #eef4ff;
-        display: flex;
-        align-items: center;
-        gap: .45rem;
-        font-size: .95rem;
-        font-weight: 700;
-        color: #1a3a6b;
-    }
-    .form-card-header i { color: #0d6efd; }
-    .form-card-body { padding: 1.25rem; }
-
-    /* ── Labels / inputs ── */
-    .form-label-rtl {
-        display: block;
-        font-size: .85rem;
-        font-weight: 600;
-        color: #374151;
-        margin-bottom: .35rem;
-    }
-    .form-control-styled {
-        border: 1.5px solid #dce8ff;
-        border-radius: .6rem;
-        font-size: .88rem;
-        color: #1a3a6b;
-        background: #f8faff;
-        height: 40px;
-        transition: border-color .18s, box-shadow .18s;
-    }
-    .form-control-styled:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 3px rgba(13,110,253,.12);
-        background: #fff;
-        outline: none;
-    }
-
-    /* Select2 overrides */
-    .select2-container .select2-selection--single {
-        height: 40px !important;
-        border: 1.5px solid #dce8ff !important;
-        border-radius: .6rem !important;
-        background: #f8faff !important;
-        display: flex;
-        align-items: center;
-    }
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 40px !important;
-        color: #1a3a6b;
-        font-size: .88rem;
-        padding-right: 10px;
-    }
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 40px !important;
-    }
-    .select2-container--default.select2-container--focus .select2-selection--single {
-        border-color: #0d6efd !important;
-        box-shadow: 0 0 0 3px rgba(13,110,253,.12) !important;
-    }
-
-    /* ── Search bar ── */
-    .search-wrapper { position: relative; }
-    .search-wrapper .search-icon {
-        position: absolute;
-        right: .85rem; top: 50%;
-        transform: translateY(-50%);
-        color: #9ca3af; font-size: .85rem; pointer-events: none;
-    }
-    .search-wrapper input {
-        padding-right: 2.3rem;
-        border-radius: 2rem;
-        border: 1.5px solid #dce8ff;
-        font-size: .88rem;
-        height: 38px;
-        background: #f8faff;
-        color: #1a3a6b;
-        width: 100%;
-        transition: border-color .18s, box-shadow .18s;
-    }
-    .search-wrapper input:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 3px rgba(13,110,253,.12);
-        background: #fff; outline: none;
-    }
-
-    /* ── DataTables ── */
-    .dt-card {
-        border-radius: .85rem;
-        border: 1px solid #dce8ff;
-        overflow: hidden;
-    }
-    .dt-card-title {
-        background: linear-gradient(135deg, #1d4ed8 0%, #0d6efd 100%);
-        color: #fff;
-        font-size: .88rem;
-        font-weight: 700;
-        padding: .65rem 1rem;
-        text-align: center;
-    }
-
-    #dataTable1 thead th,
-    #dataTable2 thead th,
-    #dataTable_modal1 thead th,
-    #dataTable_modal2 thead th {
-        font-size: .8rem;
-        font-weight: 600;
-        background: #eef4ff;
-        color: #1a3a6b;
-        padding: .6rem .75rem;
-        border-bottom: 2px solid #dce8ff;
-        text-align: center;
-    }
-    #dataTable1 tbody tr,
-    #dataTable2 tbody tr,
-    #dataTable_modal1 tbody tr,
-    #dataTable_modal2 tbody tr {
-        border-bottom: 1px solid #f0f4ff;
-        transition: background .15s;
-    }
-    #dataTable1 tbody tr:hover,
-    #dataTable_modal1 tbody tr:hover { background: #f5f8ff; }
-    #dataTable1 tbody td,
-    #dataTable2 tbody td,
-    #dataTable_modal1 tbody td,
-    #dataTable_modal2 tbody td {
-        font-size: .83rem;
-        color: #374151;
-        padding: .55rem .75rem;
-        vertical-align: middle;
-        text-align: center;
-    }
-    #dataTable1 tbody tr { cursor: pointer; }
-
-    /* Pagination */
-    .pagination .page-item.active .page-link,
-    div.dataTables_wrapper div.dataTables_paginate ul.pagination .page-item.active .page-link:focus,
-    .pagination .page-item.active .page-link:hover {
-        background-color: #0d6efd;
-        border-color: #0d6efd;
-    }
-    .page-link { color: #0d6efd; font-size: .82rem; }
-    .dataTables_filter { display: none; }
-
-    /* ── Buttons ── */
-    .btn-save {
-        background: linear-gradient(135deg, #1d4ed8, #0d6efd);
-        color: #fff;
-        border: none;
-        border-radius: .6rem;
-        padding: .55rem 1.4rem;
-        font-size: .88rem;
-        font-weight: 600;
-        transition: opacity .18s, transform .12s;
-    }
-    .btn-save:hover { opacity: .88; transform: translateY(-1px); color: #fff; }
-    .btn-clear {
-        background: #f0f4ff;
-        color: #1a3a6b;
-        border: 1.5px solid #dce8ff;
-        border-radius: .6rem;
-        padding: .55rem 1.2rem;
-        font-size: .88rem;
-        font-weight: 600;
-        transition: background .18s;
-    }
-    .btn-clear:hover { background: #dce8ff; color: #1a3a6b; }
-
-    .btn-add-list {
-        background: #0d6efd;
-        color: #fff;
-        border: none;
-        border-radius: 2rem;
-        padding: .35rem .85rem;
-        font-size: .82rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: .35rem;
-        transition: opacity .15s;
-    }
-    .btn-add-list:hover { opacity: .85; color: #fff; }
-
-    /* ── Modal ── */
-    #listmodal .modal-content {
-        border-radius: 1rem;
-        border: none;
-        box-shadow: 0 20px 60px rgba(0,0,0,.18);
-    }
-    #listmodal .modal-header {
-        background: linear-gradient(135deg, #1d4ed8, #0d6efd);
-        border-radius: 1rem 1rem 0 0;
-        padding: 1rem 1.5rem;
-        border: none;
-    }
-    #listmodal .modal-title { color: #fff; font-weight: 700; }
-    #listmodal .close { color: rgba(255,255,255,.8); text-shadow: none; opacity: 1; }
-    #listmodal .close:hover { color: #fff; }
-    #listmodal .modal-body { padding: 1.25rem; }
-    #listmodal .modal-footer { border-color: #eef4ff; }
-
-    .modal-form-label {
-        font-size: .85rem;
-        font-weight: 600;
-        color: #374151;
-        display: block;
-        margin-bottom: .3rem;
-    }
-</style>
-
+<link rel="stylesheet" href="{{ URL('css/cairo.css') }}">
 <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
 <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
 
-<section dir="rtl">
-<div class="page-wrapper">
+<style>
+  body {
+    background: linear-gradient(145deg, #e8f0fb 0%, #f3f7ff 55%, #e4edf8 100%) !important;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, rgba(30,58,112,0.05) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    pointer-events: none; z-index: 0;
+  }
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(100px); pointer-events: none;
+    opacity: 0.16; animation: orbFloat 12s ease-in-out infinite; z-index: 0;
+  }
+  .orb-1 { width:460px;height:460px;background:#bfdbfe;top:-130px;left:-90px;animation-delay:0s; }
+  .orb-2 { width:380px;height:380px;background:#fde68a;bottom:-90px;right:-70px;animation-delay:-6s; }
+  @keyframes orbFloat {
+    0%,100% { transform:scale(1); }
+    50%      { transform:scale(1.14) translate(18px,-18px); }
+  }
+
+  /* ── Page ── */
+  .cm-page {
+    position: relative; z-index: 1;
+    min-height: calc(100vh - 72px);
+    padding: 2.5rem 1rem 3rem;
+  }
+
+  /* ── Page title ── */
+  .cm-page-title {
+    font-size: 1.3rem; font-weight: 800; color: #1e3a70;
+    display: flex; align-items: center; gap: .5rem;
+    margin-bottom: 1.5rem;
+  }
+  .cm-page-title i { color: #c8920a; }
+
+  /* ── Card ── */
+  .cm-card {
+    background: #fff; border-radius: 1.25rem; overflow: hidden;
+    box-shadow:
+      0 4px 6px rgba(30,58,112,0.05),
+      0 20px 50px rgba(30,58,112,0.11),
+      0 0 0 1px rgba(212,168,32,0.2);
+    margin-bottom: 1.25rem;
+  }
+  .cm-card::before {
+    content: ''; display: block; height: 4px;
+    background: linear-gradient(90deg, #c8920a, #f0c94d, #c8920a);
+  }
+
+  /* ── Card header ── */
+  .cm-card-header {
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+    padding: 1rem 1.75rem;
+    display: flex; align-items: center; gap: .6rem;
+    position: relative;
+  }
+  .cm-card-header::after {
+    content: '✦';
+    position: absolute; left: 1.5rem; top: 50%; transform: translateY(-50%);
+    color: rgba(212,168,32,0.3); font-size: 1rem;
+  }
+  .cm-header-icon {
+    width: 36px; height: 36px; border-radius: .55rem;
+    background: rgba(212,168,32,0.15); border: 1px solid rgba(212,168,32,0.3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cm-header-icon i { color: #f0c94d; font-size: .9rem; }
+  .cm-card-header span { font-weight: 700; font-size: .97rem; color: #fff; }
+
+  .cm-card-body { padding: 1.25rem 1.5rem 1.5rem; border-top: 3px solid #d4a820; }
+
+  /* ── Labels ── */
+  .cm-label {
+    display: block; font-size: .82rem; font-weight: 700;
+    color: #1e3a70; margin-bottom: .38rem;
+  }
+
+  /* ── Inputs ── */
+  .cm-input {
+    border: 1.5px solid #dde3ef; border-radius: .65rem;
+    font-size: .88rem; color: #0f1f40;
+    background: #f8faff; height: 42px;
+    font-family: 'Cairo', sans-serif;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .cm-input:focus {
+    border-color: #d4a820;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
+    background: #fff; outline: none;
+  }
+
+  /* ── Select2 overrides ── */
+  .select2-container .select2-selection--single {
+    height: 42px !important;
+    border: 1.5px solid #dde3ef !important;
+    border-radius: .65rem !important;
+    background: #f8faff !important;
+    display: flex; align-items: center;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 42px !important; color: #0f1f40;
+    font-size: .88rem; padding-right: 12px;
+    font-family: 'Cairo', sans-serif;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 42px !important;
+  }
+  .select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: #d4a820 !important;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18) !important;
+  }
+  .select2-dropdown {
+    border: 1.5px solid #dde3ef !important;
+    border-radius: .65rem !important;
+    box-shadow: 0 8px 24px rgba(30,58,112,0.12) !important;
+  }
+  .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #1e3a70 !important;
+  }
+
+  /* ── Search wrapper ── */
+  .cm-search-wrap { position: relative; }
+  .cm-search-wrap .cm-search-icon {
+    position: absolute; right: .85rem; top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8; font-size: .85rem; pointer-events: none;
+  }
+  .cm-search-wrap input {
+    padding-right: 2.4rem; border-radius: 2rem;
+    border: 1.5px solid #dde3ef; font-size: .88rem;
+    height: 40px; background: #f8faff; color: #0f1f40;
+    width: 100%; font-family: 'Cairo', sans-serif;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .cm-search-wrap input:focus {
+    border-color: #d4a820;
+    box-shadow: 0 0 0 3px rgba(212,168,32,0.18);
+    background: #fff; outline: none;
+  }
+  .cm-search-wrap input::placeholder { color: #94a3b8; }
+
+  /* ── Dual-table cards ── */
+  .cm-dt-card {
+    border-radius: .85rem; overflow: hidden;
+    border: 1px solid rgba(212,168,32,0.2);
+    box-shadow: 0 2px 8px rgba(30,58,112,0.06);
+  }
+  .cm-dt-title {
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+    color: #f0c94d; font-size: .85rem; font-weight: 700;
+    padding: .6rem 1rem; text-align: center; letter-spacing: .3px;
+  }
+
+  /* ── DataTables ── */
+  #dataTable1 thead th,
+  #dataTable2 thead th,
+  #dataTable_modal1 thead th,
+  #dataTable_modal2 thead th {
+    font-size: .8rem; font-weight: 700;
+    background: linear-gradient(135deg, #f8f4e8, #fef9e7);
+    color: #1e3a70; padding: .6rem .75rem;
+    border: none !important;
+    border-bottom: 2px solid rgba(212,168,32,0.3) !important;
+    text-align: center; white-space: nowrap;
+  }
+  #dataTable1 tbody tr,
+  #dataTable2 tbody tr,
+  #dataTable_modal1 tbody tr,
+  #dataTable_modal2 tbody tr {
+    border-bottom: 1px solid #f0ecd8; transition: background .15s;
+  }
+  #dataTable1 tbody tr:hover,
+  #dataTable_modal1 tbody tr:hover { background: #fef9e7 !important; }
+  #dataTable1 tbody td,
+  #dataTable2 tbody td,
+  #dataTable_modal1 tbody td,
+  #dataTable_modal2 tbody td {
+    font-size: .83rem; color: #1e3a70;
+    padding: .55rem .75rem; vertical-align: middle; text-align: center;
+  }
+  #dataTable1 tbody tr { cursor: pointer; }
+
+  /* Checkbox style */
+  #dataTable1 input[type="checkbox"],
+  #dataTable_modal1 input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: #1e3a70; cursor: pointer;
+  }
+
+  /* Pagination */
+  .pagination .page-item.active .page-link,
+  div.dataTables_wrapper div.dataTables_paginate ul.pagination .page-item.active .page-link:focus,
+  .pagination .page-item.active .page-link:hover {
+    background-color: #1e3a70; border-color: #1e3a70;
+  }
+  .page-link { color: #1e3a70; font-size: .82rem; }
+  .dataTables_filter { display: none; }
+
+  /* ── Buttons ── */
+  .btn-cm-primary {
+    position: relative; overflow: hidden;
+    height: 42px; padding: 0 1.4rem; border-radius: .65rem;
+    font-size: .9rem; font-weight: 800;
+    font-family: 'Cairo', sans-serif; border: none; color: #1a2e0f;
+    background: linear-gradient(135deg, #c8920a 0%, #f0c94d 45%, #d4a820 75%, #c8920a 100%);
+    background-size: 200% 200%; animation: goldShift 5s ease infinite;
+    box-shadow: 0 4px 16px rgba(212,168,32,0.38);
+    transition: transform .15s, box-shadow .2s; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .45rem;
+  }
+  @keyframes goldShift {
+    0%,100% { background-position:0% 50%; }
+    50%      { background-position:100% 50%; }
+  }
+  .btn-cm-primary:hover {
+    transform: translateY(-2px); box-shadow: 0 7px 22px rgba(212,168,32,0.5);
+    color: #1a2e0f;
+  }
+
+  .btn-cm-secondary {
+    height: 42px; padding: 0 1.25rem; border-radius: .65rem;
+    font-size: .9rem; font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    background: #fff; border: 1.5px solid #dde3ef; color: #1e3a70;
+    transition: background .2s, border-color .2s; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .45rem;
+  }
+  .btn-cm-secondary:hover { background: #f8f4e8; border-color: rgba(212,168,32,0.45); color: #1a2e0f; }
+
+  .btn-cm-add-list {
+    height: 38px; padding: 0 1rem; border-radius: 2rem;
+    font-size: .83rem; font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #1a3268, #1e4098);
+    color: #f0c94d; border: 1px solid rgba(212,168,32,0.3);
+    display: inline-flex; align-items: center; gap: .35rem;
+    cursor: pointer; transition: opacity .15s, transform .12s;
+    box-shadow: 0 2px 8px rgba(30,58,112,0.2);
+  }
+  .btn-cm-add-list:hover { opacity: .88; transform: translateY(-1px); color: #f0c94d; }
+
+  /* ── Modal ── */
+  .cm-modal .modal-content {
+    border-radius: 1rem; border: none;
+    box-shadow: 0 8px 40px rgba(10,22,40,0.22); overflow: hidden;
+  }
+  .cm-modal .modal-header {
+    background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+    border-bottom: none; padding: 1rem 1.5rem;
+    position: relative;
+  }
+  .cm-modal .modal-header::after {
+    content: '✦';
+    position: absolute; left: 1.5rem; top: 50%; transform: translateY(-50%);
+    color: rgba(212,168,32,0.3); font-size: 1rem;
+  }
+  .cm-modal .modal-title { color: #fff; font-weight: 700; font-size: 1rem; }
+  .cm-modal .modal-header .close { color: rgba(255,255,255,.75) !important; text-shadow: none; opacity: 1; }
+  .cm-modal .modal-header .close:hover { color: #fff !important; }
+  .cm-modal .modal-body {
+    padding: 1.5rem; border-top: 3px solid #d4a820;
+  }
+  .cm-modal .modal-footer { border-color: #e8edf6; padding: .85rem 1.25rem; gap: .5rem; }
+
+  .cm-modal-label {
+    font-size: .82rem; font-weight: 700;
+    color: #1e3a70; display: block; margin-bottom: .35rem;
+  }
+</style>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="cm-page" dir="rtl">
 <div class="container-fluid" style="max-width:1200px;">
 
-    <h1 class="page-title"><i class="fas fa-user-edit"></i> إضافة / تعديل مرشحين</h1>
+  <h1 class="cm-page-title"><i class="fas fa-user-edit"></i> إضافة / تعديل مرشحين</h1>
 
-    <form id="candidatesmanagerform" action="/savecandidateinfo" method="post" enctype="multipart/form-data">
-        @csrf
-        <input type="hidden" id="input_election_type"    name="input_election_type"    value="">
-        <input type="hidden" id="input_candidates_codes" name="input_candidates_codes" value="">
-        <input type="hidden" id="input_all_profiles"     name="input_all_profiles"     value="">
+  <form id="candidatesmanagerform" action="/savecandidateinfo" method="post" enctype="multipart/form-data">
+    @csrf
+    <input type="hidden" id="input_election_type"    name="input_election_type"    value="">
+    <input type="hidden" id="input_candidates_codes" name="input_candidates_codes" value="">
+    <input type="hidden" id="input_all_profiles"     name="input_all_profiles"     value="">
 
-        {{-- Election selects card --}}
-        <div class="form-card">
-            <div class="form-card-header">
-                <i class="fas fa-vote-yea"></i> بيانات العملية الانتخابية
-            </div>
-            <div class="form-card-body">
-                <div class="row">
-                    <div class="col-md-5 mb-3">
-                        <label class="form-label-rtl" for="select_election">اسم العملية الانتخابية *</label>
-                        <select name="select_election" id="select_election" class="js-example-basic-single form-control form-control-styled" style="width:100%;">
-                            @if($Elections)
-                                @foreach ($Elections as $election)
-                                    <option value="{{ $election->election_code }}">{{ $election->election_name }}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label-rtl" for="selectelectionround">رقم الجولة</label>
-                        <select name="selectelectionround" id="selectelectionround" class="js-example-basic-single form-control form-control-styled" style="width:100%;"></select>
-                    </div>
-                </div>
-            </div>
+    {{-- Election selects card --}}
+    <div class="cm-card">
+      <div class="cm-card-header">
+        <div class="cm-header-icon"><i class="fas fa-vote-yea"></i></div>
+        <span>بيانات العملية الانتخابية</span>
+      </div>
+      <div class="cm-card-body">
+        <div class="row">
+          <div class="col-md-5 mb-3">
+            <label class="cm-label" for="select_election">اسم العملية الانتخابية <span style="color:#dc3545;">*</span></label>
+            <select name="select_election" id="select_election" class="js-example-basic-single form-control cm-input" style="width:100%;">
+              @if($Elections)
+                @foreach ($Elections as $election)
+                  <option value="{{ $election->election_code }}">{{ $election->election_name }}</option>
+                @endforeach
+              @endif
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="cm-label" for="selectelectionround">رقم الجولة</label>
+            <select name="selectelectionround" id="selectelectionround" class="js-example-basic-single form-control cm-input" style="width:100%;"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{-- Candidates tables card --}}
+    <div class="cm-card">
+      <div class="cm-card-header">
+        <div class="cm-header-icon"><i class="fas fa-users"></i></div>
+        <span>اختيار المرشحين</span>
+      </div>
+      <div class="cm-card-body">
+
+        {{-- Search + add-list button --}}
+        <div class="d-flex align-items-center mb-3" style="gap:.6rem;">
+          <div class="cm-search-wrap flex-grow-1">
+            <i class="fas fa-search cm-search-icon"></i>
+            <input type="text" id="searchInput" placeholder="بحث..." autocomplete="off">
+          </div>
+          <div id="btn_add_list" hidden>
+            <button type="button" class="btn-cm-add-list" onclick="showlistmodal();">
+              <i class="fas fa-plus"></i> إضافة لائحة
+            </button>
+          </div>
         </div>
 
-        {{-- Candidates tables card --}}
-        <div class="form-card">
-            <div class="form-card-header">
-                <i class="fas fa-users"></i> اختيار المرشحين
+        <div class="row">
+          {{-- Table 1: available --}}
+          <div class="col-md-6 mb-3">
+            <div class="cm-dt-card">
+              <div class="cm-dt-title" id="tab1">اختيار الأسماء</div>
+              <div class="table-responsive">
+                <table id="dataTable1" class="table table-sm mb-0" style="width:100%">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>الإسم</th>
+                      <th>رقم الهاتف</th>
+                      <th>profile code</th>
+                      <th>candidate_status</th>
+                      <th>selected_candidates</th>
+                      <th></th>
+                      <th>win number</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
-            <div class="form-card-body">
+          </div>
 
-                {{-- Search + add-list button --}}
-                <div class="d-flex align-items-center gap-2 mb-3" style="gap:.6rem;">
-                    <div class="search-wrapper flex-grow-1">
-                        <i class="fas fa-search search-icon"></i>
-                        <input type="text" id="searchInput" placeholder="بحث..." autocomplete="off">
-                    </div>
-                    <div id="btn_add_list" hidden>
-                        <button type="button" class="btn-add-list" onclick="showlistmodal();">
-                            <i class="fas fa-plus"></i> إضافة لائحة
-                        </button>
-                    </div>
-                </div>
-
-                <div class="row">
-                    {{-- Table 1: available --}}
-                    <div class="col-md-6 mb-3">
-                        <div class="dt-card">
-                            <div class="dt-card-title" id="tab1">اختيار الأسماء</div>
-                            <div class="table-responsive">
-                                <table id="dataTable1" class="table table-sm mb-0" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th></th>
-                                            <th>الإسم</th>
-                                            <th>رقم الهاتف</th>
-                                            <th>profile code</th>
-                                            <th>candidate_status</th>
-                                            <th>selected_candidates</th>
-                                            <th></th>
-                                            <th>win number</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Table 2: selected --}}
-                    <div class="col-md-6 mb-3">
-                        <div class="dt-card">
-                            <div class="dt-card-title" id="tab2">الأسماء المختارة</div>
-                            <div class="table-responsive">
-                                <table id="dataTable2" class="table table-sm mb-0" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th>اسم المرشح</th>
-                                            <th>رقم الهاتف</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Action buttons --}}
-                <div class="d-flex" style="gap:.6rem; margin-top:.5rem;">
-                    <button type="button" class="btn-save" onclick="submitform();">
-                        <i class="fas fa-save"></i> حفظ المعلومات
-                    </button>
-                    <button type="button" class="btn-clear" onclick="clearForm()">
-                        <i class="fas fa-eraser"></i> مسح
-                    </button>
-                </div>
-
+          {{-- Table 2: selected --}}
+          <div class="col-md-6 mb-3">
+            <div class="cm-dt-card">
+              <div class="cm-dt-title" id="tab2">الأسماء المختارة</div>
+              <div class="table-responsive">
+                <table id="dataTable2" class="table table-sm mb-0" style="width:100%">
+                  <thead>
+                    <tr>
+                      <th>اسم المرشح</th>
+                      <th>رقم الهاتف</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
+          </div>
         </div>
 
-    </form>
+        {{-- Action buttons --}}
+        <div class="d-flex" style="gap:.6rem; margin-top:.5rem;">
+          <button type="button" class="btn-cm-primary" onclick="submitform();">
+            <i class="fas fa-save"></i> حفظ المعلومات
+          </button>
+          <button type="button" class="btn-cm-secondary" onclick="clearForm()">
+            <i class="fas fa-eraser"></i> مسح
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </form>
 
 </div>
 </div>
-</section>
 
 {{-- List modal --}}
-<div class="modal fade" id="listmodal" tabindex="-1" role="dialog" aria-labelledby="listmodalLabel" aria-hidden="true" dir="rtl">
-    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
-        <div class="modal-content">
+<div class="modal fade cm-modal" id="listmodal" tabindex="-1" role="dialog" aria-labelledby="listmodalLabel" aria-hidden="true" dir="rtl">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content">
 
-            <div class="modal-header">
-                <h5 class="modal-title" id="listmodalLabel">
-                    <i class="fas fa-list-alt"></i> إضافة / تعديل لائحة
-                </h5>
-                <button type="button" class="close ml-0" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="listmodalLabel">
+          <i class="fas fa-list-alt fa-sm" style="color:#f0c94d;margin-left:.4rem;"></i> إضافة / تعديل لائحة
+        </h5>
+        <button type="button" class="close ml-0" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
 
-            <div class="modal-body">
-                <input type="hidden" id="inputlistcode"      name="inputlistcode">
-                <input type="hidden" id="inputprofilescodes" name="inputprofilescodes">
-                <input type="hidden" id="inputelectioncode"  name="inputelectioncode">
-                <input type="hidden" id="inputelectionround" name="inputelectionround">
+      <div class="modal-body">
+        <input type="hidden" id="inputlistcode"      name="inputlistcode">
+        <input type="hidden" id="inputprofilescodes" name="inputprofilescodes">
+        <input type="hidden" id="inputelectioncode"  name="inputelectioncode">
+        <input type="hidden" id="inputelectionround" name="inputelectionround">
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="modal-form-label">اسم اللائحة *</label>
-                        <input type="text" id="inputlistname" name="inputlistname" class="form-control form-control-styled" autocomplete="off" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="modal-form-label">العدد المطلوب للفوز *</label>
-                        <input type="number" id="inputwinnumber" name="inputwinnumber" class="form-control form-control-styled" value="1" required>
-                    </div>
-                </div>
-
-                {{-- Modal search --}}
-                <div class="search-wrapper mb-3">
-                    <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="searchInputmodal" placeholder="بحث في الأسماء..." autocomplete="off">
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="dt-card">
-                            <div class="dt-card-title">اختيار الأسماء</div>
-                            <div class="table-responsive">
-                                <table id="dataTable_modal1" class="table table-sm mb-0" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th></th>
-                                            <th>الإسم</th>
-                                            <th>رقم الهاتف</th>
-                                            <th>profile code</th>
-                                            <th>candidate_status</th>
-                                            <th>اللائحة</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <div class="dt-card">
-                            <div class="dt-card-title">الأسماء المختارة</div>
-                            <div class="table-responsive">
-                                <table id="dataTable_modal2" class="table table-sm mb-0" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th>اسم المرشح</th>
-                                            <th>رقم الهاتف</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex" style="gap:.6rem;">
-                    <button type="button" class="btn-save" onclick="savecandidateslist();">
-                        <i class="fas fa-save"></i> حفظ اللائحة
-                    </button>
-                    <button type="button" class="btn-clear" onclick="clearmodalform()">
-                        <i class="fas fa-eraser"></i> مسح
-                    </button>
-                </div>
-            </div>
-
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="cm-modal-label">اسم اللائحة <span style="color:#dc3545;">*</span></label>
+            <input type="text" id="inputlistname" name="inputlistname"
+              class="form-control cm-input" autocomplete="off" required>
+          </div>
+          <div class="col-md-4">
+            <label class="cm-modal-label">العدد المطلوب للفوز <span style="color:#dc3545;">*</span></label>
+            <input type="number" id="inputwinnumber" name="inputwinnumber"
+              class="form-control cm-input" value="1" required>
+          </div>
         </div>
+
+        {{-- Modal search --}}
+        <div class="cm-search-wrap mb-3">
+          <i class="fas fa-search cm-search-icon"></i>
+          <input type="text" id="searchInputmodal" placeholder="بحث في الأسماء..." autocomplete="off">
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="cm-dt-card">
+              <div class="cm-dt-title">اختيار الأسماء</div>
+              <div class="table-responsive">
+                <table id="dataTable_modal1" class="table table-sm mb-0" style="width:100%">
+                  <thead>
+                    <tr>
+                      <th><input type="checkbox" id="selectAllModal" title="تحديد الكل"></th>
+                      <th>الإسم</th>
+                      <th>رقم الهاتف</th>
+                      <th>profile code</th>
+                      <th>candidate_status</th>
+                      <th>اللائحة</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="cm-dt-card">
+              <div class="cm-dt-title">الأسماء المختارة</div>
+              <div class="table-responsive">
+                <table id="dataTable_modal2" class="table table-sm mb-0" style="width:100%">
+                  <thead>
+                    <tr>
+                      <th>اسم المرشح</th>
+                      <th>رقم الهاتف</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex" style="gap:.6rem;">
+          <button type="button" class="btn-cm-primary" onclick="savecandidateslist();">
+            <i class="fas fa-save"></i> حفظ اللائحة
+          </button>
+          <button type="button" class="btn-cm-secondary" onclick="clearmodalform()">
+            <i class="fas fa-eraser"></i> مسح
+          </button>
+        </div>
+      </div>
+
     </div>
+  </div>
 </div>
 
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -482,7 +524,10 @@
         fetch('/getProfiles/' + electioncode)
             .then(response => response.json())
             .then(data => {
-                var profiles = data;
+                var profiles = data.filter(function(item) {
+                    if (!item.group_name) return true; // not assigned to any list
+                    return array_prf_codes.some(function(i) { return i.profile_code === item.profile_code; }); // already in this list
+                });
                 profiles.sort(function(a, b) {
                     var aIn = array_prf_codes.find(i => i.profile_code === a.profile_code);
                     var bIn = array_prf_codes.find(i => i.profile_code === b.profile_code);
@@ -526,7 +571,7 @@
                 { className: 'dt-center', targets: '_all' },
                 { targets: [3, 4, 5, 7], visible: false },
                 { targets: 0, render: function(data, type) { return type === 'display' ? '<input type="checkbox">' : data; } },
-                { targets: 6, render: function(data, type) { return type === 'display' ? '<i class="fa fa-eye"></i>' : data; } }
+                { targets: 6, render: function(data, type) { return type === 'display' ? '<i class="fa fa-eye" style="cursor:pointer;margin-left:8px;"></i><i class="fa fa-trash text-danger" style="cursor:pointer;" title="حذف اللائحة"></i>' : data; } }
             ]
         });
 
@@ -698,13 +743,47 @@
         $('#dataTable_modal2').DataTable().clear().rows.add(datatable_dataset_modal2).draw();
     });
 
-    $('#dataTable1').on('click', 'tbody td:last-child', function() {
+    $(document).on('change', '#selectAllModal', function() {
+        var checked = $(this).is(':checked');
+        $('#dataTable_modal1').DataTable().rows({ search: 'applied' }).every(function() {
+            var rowData = this.data();
+            var new_row = [rowData[1], rowData[2], rowData[3]];
+            $(this.node()).find('input[type="checkbox"]').prop('checked', checked);
+            if (checked) {
+                var exists = datatable_dataset_modal2.some(function(r) { return r[2] == new_row[2]; });
+                if (!exists) datatable_dataset_modal2.push(new_row);
+            } else {
+                for (var i = datatable_dataset_modal2.length - 1; i >= 0; i--) {
+                    if (datatable_dataset_modal2[i][2] == new_row[2]) datatable_dataset_modal2.splice(i, 1);
+                }
+            }
+        });
+        $('#dataTable_modal2').DataTable().clear().rows.add(datatable_dataset_modal2).draw();
+    });
+
+    $('#dataTable1').on('click', 'tbody td:last-child .fa-eye', function() {
         var rowData = $('#dataTable1').DataTable().row($(this).closest('tr').index()).data();
         $('#inputlistcode').val(rowData[3]);
         $('#inputprofilescodes').val(rowData[5]);
         $('#inputlistname').val(rowData[1]);
         $('#inputwinnumber').val(rowData[7]);
         $('#listmodal').modal('show');
+    });
+
+    $('#dataTable1').on('click', 'tbody td:last-child .fa-trash', function() {
+        var rowData = $('#dataTable1').DataTable().row($(this).closest('tr').index()).data();
+        var group_code = rowData[3];
+        var group_name = rowData[1];
+        if (!confirm('هل تريد حذف اللائحة "' + group_name + '"؟')) return;
+        fetch('/deletecandidatelist/' + group_code, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+        })
+        .then(r => r.json())
+        .then(function() {
+            fetchdata($('#select_election').select2().val(), $('#selectelectionround').val() || 0);
+        })
+        .catch(error => alert('خطأ في الحذف: ' + error));
     });
 
     function clearmodal() {

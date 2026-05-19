@@ -46,9 +46,9 @@
 
     /* ── Navbar shell ── */
     .app-navbar {
-      background: #fff;
-      border-bottom: 1px solid #dce8ff;
-      box-shadow: 0 2px 12px rgba(13,110,253,0.08);
+      background: linear-gradient(160deg, #1a3268 0%, #1e4098 55%, #16305e 100%);
+      border-bottom: 3px solid #d4a820;
+      box-shadow: 0 4px 20px rgba(10,22,40,0.25);
       padding: 0 1.25rem;
       min-height: 62px;
       position: sticky;
@@ -62,23 +62,23 @@
       align-items: center;
       gap: 0.6rem;
       padding: 0;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.97rem;
-      color: #1a3a6b !important;
+      color: #fff !important;
       letter-spacing: 0.2px;
     }
 
     .app-navbar .brand-logo {
       width: 36px; height: 36px;
       border-radius: 50%;
-      border: 2px solid #c2d9ff;
+      border: 2px solid rgba(212,168,32,0.55);
       object-fit: cover;
-      box-shadow: 0 2px 8px rgba(13,110,253,0.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     }
 
     /* ── Nav links ── */
     .app-navbar .navbar-nav .nav-link {
-      color: #2c4a7c !important;
+      color: rgba(255,255,255,0.82) !important;
       font-size: 0.9rem;
       font-weight: 600;
       padding: 0.45rem 0.85rem !important;
@@ -91,8 +91,8 @@
 
     .app-navbar .navbar-nav .nav-link:hover,
     .app-navbar .navbar-nav .nav-item.show > .nav-link {
-      background: #eef4ff;
-      color: #0d6efd !important;
+      background: rgba(255,255,255,0.1);
+      color: #f0c94d !important;
     }
 
     .app-navbar .navbar-nav .nav-link .dropdown-caret {
@@ -103,9 +103,10 @@
 
     /* ── Dropdown menu ── */
     .app-navbar .dropdown-menu {
-      border: 1px solid #dce8ff;
+      border: 1px solid #e8edf6;
+      border-top: 3px solid #d4a820;
       border-radius: 0.75rem;
-      box-shadow: 0 8px 28px rgba(13,110,253,0.12);
+      box-shadow: 0 8px 28px rgba(10,22,40,0.15);
       padding: 0.4rem;
       min-width: 200px;
       margin-top: 0.35rem !important;
@@ -115,8 +116,8 @@
     .app-navbar .dropdown-item {
       border-radius: 0.5rem;
       font-size: 0.88rem;
-      font-weight: 500;
-      color: #2c4a7c;
+      font-weight: 600;
+      color: #1e3a70;
       padding: 0.5rem 0.85rem;
       transition: background 0.15s, color 0.15s;
       display: flex;
@@ -125,23 +126,23 @@
     }
 
     .app-navbar .dropdown-item:hover {
-      background: #eef4ff;
-      color: #0d6efd;
+      background: #fef9e7;
+      color: #c8920a;
     }
 
     .app-navbar .dropdown-divider {
       margin: 0.3rem 0.5rem;
-      border-color: #eef4ff;
+      border-color: #e8edf6;
     }
 
     /* ── Settings button ── */
     .app-navbar .settings-btn {
       width: 36px; height: 36px;
       border-radius: 50%;
-      background: #f0f4ff;
-      border: 1.5px solid #dce8ff;
+      background: rgba(212,168,32,0.12);
+      border: 1.5px solid rgba(212,168,32,0.35);
       display: flex; align-items: center; justify-content: center;
-      color: #2c4a7c;
+      color: #f0c94d;
       font-size: 0.92rem;
       transition: background 0.18s, border-color 0.18s, color 0.18s;
       text-decoration: none;
@@ -149,36 +150,36 @@
 
     .app-navbar .settings-btn:hover,
     .app-navbar .nav-item.show .settings-btn {
-      background: #0d6efd;
-      border-color: #0d6efd;
-      color: #fff;
+      background: #d4a820;
+      border-color: #d4a820;
+      color: #0c1e35;
     }
 
     .app-navbar .dropdown-item.text-danger { color: #dc3545 !important; }
-    .app-navbar .dropdown-item.text-danger:hover { background: #fff5f5; color: #c0392b !important; }
-    .app-navbar .dropdown-item.text-primary { color: #0d6efd !important; }
+    .app-navbar .dropdown-item.text-danger:hover { background: #fff5f5; color: #b91c1c !important; }
+    .app-navbar .dropdown-item.text-primary { color: #1e3a70 !important; }
 
     /* ── Mobile toggler ── */
     .app-navbar .navbar-toggler {
-      border: 1.5px solid #dce8ff;
+      border: 1.5px solid rgba(212,168,32,0.4);
       border-radius: 0.5rem;
       padding: 0.35rem 0.6rem;
-      color: #2c4a7c;
+      color: #f0c94d;
     }
 
     .app-navbar .navbar-toggler:focus { box-shadow: none; }
     .app-navbar .navbar-toggler-icon {
-      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%232c4a7c' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23f0c94d' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
     }
 
     /* ── Progress bar ── */
     .loading-container .progress {
       height: 3px;
       border-radius: 0;
-      background: #dce8ff;
+      background: rgba(212,168,32,0.2);
     }
     .loading-container .progress-bar {
-      background: linear-gradient(90deg, #0d6efd, #6ea8fe);
+      background: linear-gradient(90deg, #c8920a, #f0c94d);
     }
   </style>
   <!-- Overlay -->
@@ -253,6 +254,8 @@
             <a class="dropdown-item" href="{{ route('votermanager') }}"><i class="fas fa-user-plus fa-sm"></i> إضافة ناخبين لعملية انتخابية</a>
             <div class="dropdown-divider"></div>
             <a class="dropdown-item" href="{{ route('groupmanager') }}"><i class="fas fa-users fa-sm"></i> إضافة مجموعة ناخبين</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{{ route('groupslist') }}"><i class="fas fa-layer-group fa-sm"></i> لائحة المجموعات</a>
           </div>
         </li>
 
